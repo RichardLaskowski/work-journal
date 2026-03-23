@@ -1,0 +1,203 @@
+@page "/projects/{ProjectSlug}"
+@using WorkLog.Application.Features.Reporting
+@inject IReportingService ReportingService
+
+<PaperPage Kicker="Project"
+           Title="@BuildTitle()"
+           Summary="Project-specific reporting surface with filtered totals, grouped entries, and top tags.">
+    @if (report is null)
+    {
+        <PaperSection Kicker="Status" Title="Loading">
+            <p class="paper-copy">Loading project report...</p>
+        </PaperSection>
+    }
+    else
+    {
+        <section class="metric-strip" aria-label="Project overview">
+            <div class="metric-card">
+                <span class="metric-card__label">Project</span>
+                <p class="metric-card__value" data-testid="project-title">@BuildProjectLabel()</p>
+            </div>
+            <div class="metric-card">
+                <span class="metric-card__label">Total</span>
+                <p class="metric-card__value" data-testid="project-total">@FormatMinutes(report.TotalMinutes)</p>
+            </div>
+            <div class="metric-card">
+                <span class="metric-card__label">Billable</span>
+                <p class="metric-card__value" data-testid="project-billable">@FormatMinutes(report.BillableMinutes)</p>
+            </div>
+        </section>
+
+        <PaperSection Kicker="Selectors" Title="Adjust range">
+            <div class="selector-stack">
+                <div class="selector-bar">
+                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Day)" data-testid="project-range-day" @onclick="() => SetRangeAsync(ReportingRangeKind.Day)">Day</InkButton>
+                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Week)" data-testid="project-range-week" @onclick="() => SetRangeAsync(ReportingRangeKind.Week)">Week</InkButton>
+                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Month)" data-testid="project-range-month" @onclick="() => SetRangeAsync(ReportingRangeKind.Month)">Month</InkButton>
+                </div>
+                <div class="selector-grid selector-grid--two-up">
+                    <input class="ink-input" data-testid="project-date" type="date" value="@focusDateText" @onchange="HandleDateChanged" />
+                    <div class="toggle-row" data-testid="project-tags-summary">
+                        <span>@BuildTagSummary()</span>
+                    </div>
+                </div>
+            </div>
+        </PaperSection>
+
+        <PaperSection Kicker="Breakdown" Title="Project summary">
+            <article class="report-card" data-testid="project-summary-card">
+                <div class="report-card__header">
+                    <p class="project-lens-card__title">@BuildRangeLabel()</p>
+                    <StatusChip Label="@BuildEntryCountLabel()" Variant="active" />
+                </div>
+                <div class="project-lens-card__metrics">
+                    <span>Billable @FormatMinutes(report.BillableMinutes)</span>
+                    <span>Non-billable @FormatMinutes(report.TotalMinutes - report.BillableMinutes)</span>
+                </div>
+                <p class="paper-copy">@BuildTagSummary()</p>
+            </article>
+        </PaperSection>
+
+        <PaperSection Kicker="Entries" Title="Work log">
+            @if (report.Buckets.Count == 0)
+            {
+                <p class="paper-copy">No logged entries for this project in the selected range.</p>
+            }
+            else
+            {
+                <div class="report-bucket-list" data-testid="project-buckets">
+                    @foreach (var bucket in report.Buckets)
+                    {
+                        <article class="report-bucket">
+                            <div class="report-bucket__header">
+                                <p class="migration-summary-card__title">@bucket.Label</p>
+                                <StatusChip Label="@FormatMinutes(bucket.TotalMinutes)" Variant="active" />
+                            </div>
+                            <div class="report-day-list">
+                                @foreach (var day in bucket.Days)
+                                {
+                                    <section class="report-day">
+                                        <div class="report-day__header">
+                                            <p class="migration-summary-card__title">@day.Label</p>
+                                            <p class="paper-copy">Total @FormatMinutes(day.TotalMinutes) · Billable @FormatMinutes(day.BillableMinutes)</p>
+                                        </div>
+                                        <ul class="report-entry-list">
+                                            @foreach (var entry in day.Entries)
+                                            {
+                                                <li class="report-entry">
+                                                    <div>
+                                                        <p class="migration-row__title">@entry.Title</p>
+                                                        <p class="paper-copy">@BuildEntryMeta(entry)</p>
+                                                    </div>
+                                                    <StatusChip Label="@FormatMinutes(entry.Minutes)" Variant="active" />
+                                                </li>
+                                            }
+                                        </ul>
+                                    </section>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </PaperSection>
+    }
+</PaperPage>
+
+@code {
+    private ReportingResult? report;
+    private ReportingRangeKind selectedRange = ReportingRangeKind.Week;
+    private DateOnly focusDate = DateOnly.FromDateTime(DateTime.UtcNow);
+    private string focusDateText = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd");
+
+    [Parameter]
+    public string ProjectSlug { get; set; } = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadReportAsync();
+    }
+
+    private async Task SetRangeAsync(ReportingRangeKind rangeKind)
+    {
+        selectedRange = rangeKind;
+        await LoadReportAsync();
+    }
+
+    private async Task HandleDateChanged(ChangeEventArgs args)
+    {
+        if (DateOnly.TryParse(args.Value?.ToString(), out var parsedDate))
+        {
+            focusDate = parsedDate;
+            focusDateText = parsedDate.ToString("yyyy-MM-dd");
+            await LoadReportAsync();
+        }
+    }
+
+    private async Task LoadReportAsync()
+    {
+        report = await ReportingService.GetReportAsync(new ReportingQuery(focusDate, selectedRange, ProjectSlug, false));
+    }
+
+    private string GetRangeVariant(ReportingRangeKind rangeKind)
+    {
+        return selectedRange == rangeKind ? "primary" : "quiet";
+    }
+
+    private string BuildTitle()
+    {
+        return $"{BuildProjectLabel()} report";
+    }
+
+    private string BuildProjectLabel()
+    {
+        return string.IsNullOrWhiteSpace(ProjectSlug)
+            ? "Project"
+            : $"@{ProjectSlug}";
+    }
+
+    private string BuildRangeLabel()
+    {
+        return report is null
+            ? string.Empty
+            : $"{report.StartDate:MMM d} to {report.EndDate:MMM d}";
+    }
+
+    private string BuildEntryCountLabel()
+    {
+        var entryCount = report?.ProjectSummaries.Sum(summary => summary.EntryCount) ?? 0;
+        return $"{entryCount} entries";
+    }
+
+    private string BuildTagSummary()
+    {
+        var tags = report?.ProjectSummaries.SelectMany(summary => summary.TopTags).Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? [];
+        return tags.Count == 0 ? "No tags captured." : string.Join(' ', tags.Select(tag => $"#{tag}"));
+    }
+
+    private static string BuildEntryMeta(ReportingEntry entry)
+    {
+        var billingText = entry.IsBillable ? "billable" : "non-billable";
+        var tagText = entry.Tags.Count == 0 ? string.Empty : $" · {string.Join(' ', entry.Tags.Select(tag => $"#{tag}"))}";
+
+        return $"{billingText}{tagText}";
+    }
+
+    private static string FormatMinutes(long totalMinutes)
+    {
+        var hours = totalMinutes / 60;
+        var minutes = totalMinutes % 60;
+
+        if (hours == 0)
+        {
+            return $"{minutes}m";
+        }
+
+        if (minutes == 0)
+        {
+            return $"{hours}h";
+        }
+
+        return $"{hours}h {minutes}m";
+    }
+}

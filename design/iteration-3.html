@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iteration 3 - Structured Quiet</title>
+  <link rel="stylesheet" href="variants.css">
+</head>
+<body>
+  <main class="variant-page">
+    <section class="variant-frame iteration-three-frame">
+      <div class="variant-panel iteration-three-panel">
+        <header class="variant-page__header iteration-three-header">
+          <div class="variant-page__title">
+            <p class="variant-label">Iteration 3</p>
+            <h1>Friday, March 21</h1>
+            <p class="variant-mini-note iteration-three-header-note">Structured, quiet, and always scannable.</p>
+          </div>
+          <div class="iteration-three-header-side">
+            <div class="variant-date-nav">20 Mar · 22 Mar</div>
+            <a class="iteration-three-link" href="reporting.html">Open reporting</a>
+          </div>
+        </header>
+
+        <section class="iteration-three-meta-strip" aria-label="Day overview">
+          <div>
+            <span class="variant-kicker">Migration</span>
+            <p class="iteration-three-meta-value">2 carried forward</p>
+          </div>
+          <div>
+            <span class="variant-kicker">Today</span>
+            <p class="iteration-three-meta-value">3 active lines</p>
+          </div>
+          <div>
+            <span class="variant-kicker">Billable</span>
+            <p class="iteration-three-meta-value">2h 10m</p>
+          </div>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="capture-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Quick Capture</p>
+            <h2 id="capture-title-3">Next line</h2>
+          </div>
+          <textarea class="variant-prose-input iteration-three-input" rows="2" aria-label="Quick capture">task: refine stand-up summary copy #ux @worklog</textarea>
+          <p class="variant-prose-preview">Adds a new line to today’s page. Enter to commit. Ctrl + . cycles examples.</p>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="timer-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Active timer</p>
+            <h2 id="timer-title-3">Now</h2>
+          </div>
+          <div class="iteration-three-timer">
+            <div>
+              <p class="iteration-three-line-title">API migration audit</p>
+              <p class="variant-mini-note">@platform · #backend · billable · started 10:14</p>
+            </div>
+            <div class="iteration-three-time">01:24:18</div>
+          </div>
+          <p class="variant-prose-preview">Space pauses. Shift + Space stops. Starting another timer pauses this one.</p>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="timer-life-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Time entry lifecycle</p>
+            <h2 id="timer-life-title-3">State machine</h2>
+          </div>
+          <div class="iteration-three-highlight">
+            <div class="iteration-three-entry-list">
+              <div class="iteration-three-entry-item">
+                <div>
+                  <p class="iteration-three-line-title">API migration audit</p>
+                  <p class="variant-mini-note">Current timer entry · started 10:14 · billable</p>
+                </div>
+                <span class="iteration-three-chip iteration-three-chip--active">Active</span>
+              </div>
+              <div class="iteration-three-entry-item">
+                <div>
+                  <p class="iteration-three-line-title">Stand-up prep</p>
+                  <p class="variant-mini-note">Paused after 12m while switching tasks</p>
+                </div>
+                <span class="iteration-three-chip">Paused</span>
+              </div>
+              <div class="iteration-three-entry-item">
+                <div>
+                  <p class="iteration-three-line-title">Daily migration snapshot saved</p>
+                  <p class="variant-mini-note">Stopped, logged, and confirmed on Thursday</p>
+                </div>
+                <span class="iteration-three-chip">Confirmed</span>
+              </div>
+            </div>
+            <div class="iteration-three-state-machine" aria-label="Timer state machine">
+              <div class="iteration-three-state-node">Draft</div>
+              <div class="iteration-three-state-arrow">start</div>
+              <div class="iteration-three-state-node iteration-three-state-node--active">Active</div>
+              <div class="iteration-three-state-arrow">pause</div>
+              <div class="iteration-three-state-node">Paused</div>
+              <div class="iteration-three-state-arrow">resume</div>
+              <div class="iteration-three-state-node">Active</div>
+              <div class="iteration-three-state-arrow">stop</div>
+              <div class="iteration-three-state-node">Logged</div>
+              <div class="iteration-three-state-arrow">confirm</div>
+              <div class="iteration-three-state-node">Confirmed</div>
+              <div class="iteration-three-state-arrow">migrate</div>
+              <div class="iteration-three-state-node">Migrated</div>
+              <div class="iteration-three-state-arrow">archive</div>
+              <div class="iteration-three-state-node">Archived</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="migration-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Migration</p>
+            <h2 id="migration-title-3">Morning review</h2>
+          </div>
+          <div class="iteration-three-highlight">
+            <div class="iteration-three-checklist">
+              <div class="iteration-three-checklist-item iteration-three-checklist-item--done">
+                <span></span>
+                <div>
+                  <p class="iteration-three-line-title">Yesterday frozen</p>
+                  <p class="variant-mini-note">Snapshot created before anything was carried forward</p>
+                </div>
+              </div>
+              <div class="iteration-three-checklist-item iteration-three-checklist-item--done">
+                <span></span>
+                <div>
+                  <p class="iteration-three-line-title">Unfinished tasks reviewed</p>
+                  <p class="variant-mini-note">Each unresolved task has a carry-forward or leave-behind decision</p>
+                </div>
+              </div>
+              <div class="iteration-three-checklist-item iteration-three-checklist-item--current">
+                <span></span>
+                <div>
+                  <p class="iteration-three-line-title">Today adjusted</p>
+                  <p class="variant-mini-note">Add new lines, start timers, and edit migrated work before confirm</p>
+                </div>
+              </div>
+              <div class="iteration-three-checklist-item">
+                <span></span>
+                <div>
+                  <p class="iteration-three-line-title">Stand-up reviewed</p>
+                  <p class="variant-mini-note">Generated text will reflect completed work, blockers, and today’s plan</p>
+                </div>
+              </div>
+            </div>
+            <div class="iteration-three-flow">
+              <div class="iteration-three-flow-step iteration-three-flow-step--current">
+                <span>1</span>
+                <div>
+                  <p class="iteration-three-line-title">Freeze yesterday</p>
+                  <p class="variant-mini-note">Snapshot tasks, notes, dependencies, and logged time</p>
+                </div>
+              </div>
+              <div class="iteration-three-flow-step iteration-three-flow-step--current">
+                <span>2</span>
+                <div>
+                  <p class="iteration-three-line-title">Review carry-forward</p>
+                  <p class="variant-mini-note">Choose what remains active, blocked, or left behind</p>
+                </div>
+              </div>
+              <div class="iteration-three-flow-step">
+                <span>3</span>
+                <div>
+                  <p class="iteration-three-line-title">Adjust today</p>
+                  <p class="variant-mini-note">Add new tasks, start timers, and log new time before confirming</p>
+                </div>
+              </div>
+              <div class="iteration-three-flow-step">
+                <span>4</span>
+                <div>
+                  <p class="iteration-three-line-title">Generate stand-up</p>
+                  <p class="variant-mini-note">Draft yesterday, blockers, and today’s plan from the reviewed set</p>
+                </div>
+              </div>
+            </div>
+            <div class="iteration-three-highlight__row">
+              <div>
+                <p class="iteration-three-line-title">Snapshot saved</p>
+                <p class="variant-mini-note">Yesterday is preserved exactly as it closed: tasks, notes, dependencies, and all logged time.</p>
+              </div>
+              <div class="iteration-three-status">Complete</div>
+            </div>
+            <div class="iteration-three-migration-queue">
+              <div class="iteration-three-migration-item">
+                <div>
+                  <p class="iteration-three-line-title">API migration audit</p>
+                  <p class="variant-mini-note">In progress yesterday. Bring forward as active and keep timer available.</p>
+                </div>
+                <div class="iteration-three-migration-actions">
+                  <span class="iteration-three-chip iteration-three-chip--active">Carry forward</span>
+                  <span class="iteration-three-chip">Edit</span>
+                </div>
+              </div>
+              <div class="iteration-three-migration-item">
+                <div>
+                  <p class="iteration-three-line-title">Export CSV confirmation</p>
+                  <p class="variant-mini-note">Blocked yesterday. Preserve dependency chain and keep blocked state.</p>
+                </div>
+                <div class="iteration-three-migration-actions">
+                  <span class="iteration-three-chip iteration-three-chip--active">Keep blocked</span>
+                  <span class="iteration-three-chip">Open deps</span>
+                </div>
+              </div>
+              <div class="iteration-three-migration-item">
+                <div>
+                  <p class="iteration-three-line-title">Review rounding rules for billing</p>
+                  <p class="variant-mini-note">Not started. Leave behind if finance closes today.</p>
+                </div>
+                <div class="iteration-three-migration-actions">
+                  <span class="iteration-three-chip">Do not migrate</span>
+                  <span class="iteration-three-chip">Bring forward</span>
+                </div>
+              </div>
+            </div>
+            <div class="iteration-three-summary iteration-three-summary--dense">
+              <div>
+                <p class="iteration-three-line-title">Carried forward</p>
+                <p class="variant-mini-note">API migration audit, Draft stand-up notes</p>
+              </div>
+              <div>
+                <p class="iteration-three-line-title">Stayed behind</p>
+                <p class="variant-mini-note">Daily migration snapshot saved, all ad-hoc time entries</p>
+              </div>
+              <div>
+                <p class="iteration-three-line-title">Blocked on arrival</p>
+                <p class="variant-mini-note">Export CSV confirmation remained blocked with its dependency intact</p>
+              </div>
+            </div>
+            <div class="iteration-three-migration-tools">
+              <div>
+                <p class="iteration-three-line-title">Before confirm</p>
+                <p class="variant-mini-note">Add a new task, start a timer, or log ad-hoc time while reviewing the day rollover.</p>
+              </div>
+              <div class="iteration-three-migration-actions">
+                <span class="iteration-three-chip">Add task</span>
+                <span class="iteration-three-chip">Start timer</span>
+                <span class="iteration-three-chip">Log time</span>
+                <span class="iteration-three-chip iteration-three-chip--active">Confirm review</span>
+                <span class="iteration-three-chip">Undo last action</span>
+              </div>
+            </div>
+            <div class="iteration-three-migration-tools iteration-three-migration-tools--secondary">
+              <div>
+                <p class="iteration-three-line-title">Review controls</p>
+                <p class="variant-mini-note">Undo carry-forward, reopen a left-behind task, or regenerate the stand-up before locking the morning review.</p>
+              </div>
+              <div class="iteration-three-migration-actions">
+                <span class="iteration-three-chip">Undo carry-forward</span>
+                <span class="iteration-three-chip">Restore left behind</span>
+                <span class="iteration-three-chip">Regenerate stand-up</span>
+              </div>
+            </div>
+            <div class="iteration-three-standup-preview">
+              <p class="iteration-three-line-title">Stand-up preview</p>
+              <p class="variant-mini-note">Yesterday I completed the migration snapshot, continued the API audit, and remained blocked on CSV confirmation. Today I will continue the audit, refine stand-up notes, and keep blocked dependency work visible until approval lands.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="progress-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">In Progress</p>
+            <h2 id="progress-title-3">Current work</h2>
+          </div>
+          <ol class="iteration-three-list">
+            <li class="iteration-three-item">
+              <div class="iteration-three-marker" aria-hidden="true"></div>
+              <div class="iteration-three-copy">
+                <p class="iteration-three-line-title">API migration audit</p>
+                <p class="variant-mini-note">Waiting on schema review. Compare export edge cases against the legacy payload.</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">1h 24m</div>
+            </li>
+            <li class="iteration-three-item">
+              <div class="iteration-three-marker" aria-hidden="true"></div>
+              <div class="iteration-three-copy">
+                <p class="iteration-three-line-title">Draft stand-up notes</p>
+                <p class="variant-mini-note">Linked to today’s migration snapshot. Non-billable.</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">18m</div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="queued-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Not Started</p>
+            <h2 id="queued-title-3">Queued</h2>
+          </div>
+          <ol class="iteration-three-list">
+            <li class="iteration-three-item">
+              <div class="iteration-three-marker iteration-three-marker--hollow" aria-hidden="true"></div>
+              <div class="iteration-three-copy">
+                <p class="iteration-three-line-title">Refine stand-up summary copy</p>
+                <p class="variant-mini-note">@worklog · #ux · #writing</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">0m</div>
+            </li>
+            <li class="iteration-three-item">
+              <div class="iteration-three-marker iteration-three-marker--hollow" aria-hidden="true"></div>
+              <div class="iteration-three-copy">
+                <p class="iteration-three-line-title">Review rounding rules for billing</p>
+                <p class="variant-mini-note">Do not migrate if finance closes today.</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">0m</div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="blocked-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Blocked</p>
+            <h2 id="blocked-title-3">Waiting</h2>
+          </div>
+          <ol class="iteration-three-list">
+            <li class="iteration-three-item">
+              <div class="iteration-three-marker iteration-three-marker--blocked" aria-hidden="true"></div>
+              <div class="iteration-three-copy">
+                <p class="iteration-three-line-title">Export CSV confirmation</p>
+                <p class="variant-mini-note">Waiting on approve schema.</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">46m</div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="done-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Completed</p>
+            <h2 id="done-title-3">Closed</h2>
+          </div>
+          <ol class="iteration-three-list">
+            <li class="iteration-three-item">
+              <div class="iteration-three-marker iteration-three-marker--done" aria-hidden="true"></div>
+              <div class="iteration-three-copy">
+                <p class="iteration-three-line-title">Daily migration snapshot saved</p>
+                <p class="variant-mini-note">Tasks, notes, dependencies, and time kept on the original day.</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">12m</div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="projects-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Project Lens</p>
+            <h2 id="projects-title-3">Work by project</h2>
+          </div>
+          <div class="iteration-three-highlight">
+            <div class="iteration-three-project-list">
+              <div class="iteration-three-project-item">
+                <div>
+                  <p class="iteration-three-line-title">@platform</p>
+                  <p class="variant-mini-note">API migration audit, Export CSV confirmation</p>
+                </div>
+                <div class="iteration-three-project-meta">
+                  <span>Today 1h 58m</span>
+                  <span>Week 14h 30m</span>
+                </div>
+              </div>
+              <div class="iteration-three-project-item">
+                <div>
+                  <p class="iteration-three-line-title">@worklog</p>
+                  <p class="variant-mini-note">Draft stand-up notes, Refine summary copy</p>
+                </div>
+                <div class="iteration-three-project-meta">
+                  <span>Today 25m</span>
+                  <span>Top tags #ux #writing</span>
+                </div>
+              </div>
+            </div>
+            <div class="iteration-three-summary iteration-three-summary--dense">
+              <div>
+                <p class="iteration-three-line-title">Billable split</p>
+                <p class="variant-mini-note">@platform 1h 58m billable · @worklog 25m non-billable</p>
+              </div>
+              <div>
+                <p class="iteration-three-line-title">Most active tag</p>
+                <p class="variant-mini-note">#backend continues to dominate time this week</p>
+              </div>
+              <div>
+                <p class="iteration-three-line-title">Reporting workflow</p>
+                <p class="variant-mini-note">Switch to day, week, or month and inspect itemized hours on the dedicated reporting page.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="adhoc-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Time Entries</p>
+            <h2 id="adhoc-title-3">Logged work</h2>
+          </div>
+          <ul class="iteration-three-plain-list">
+            <li><span>25m</span><span>Stand-up prep, non-billable · Logged</span></li>
+            <li><span>10m</span><span>Email triage, no task attached · Confirmed</span></li>
+          </ul>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="summary-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Daily Summary</p>
+            <h2 id="summary-title-3">Today</h2>
+          </div>
+          <div class="iteration-three-summary">
+            <div>
+              <p class="iteration-three-line-title">Time</p>
+              <p class="variant-mini-note">Billable 2h 10m · Non-billable 53m</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Projects</p>
+              <p class="variant-mini-note">@platform 1h 58m · @worklog 25m</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Stand-up</p>
+              <p class="variant-mini-note">Completed the migration snapshot, continued the API audit, still blocked on CSV confirmation.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="iteration-three-section" aria-labelledby="support-title-3">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Keyboard</p>
+            <h2 id="support-title-3">Working rhythm</h2>
+          </div>
+          <div class="iteration-three-summary iteration-three-summary--dense">
+            <div>
+              <p class="iteration-three-line-title">Move</p>
+              <p class="variant-mini-note">J / K moves between lines and sections</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Edit</p>
+              <p class="variant-mini-note">Enter edits or commits the focused line</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Timer</p>
+              <p class="variant-mini-note">Space pauses or resumes · Shift + Space stops</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Review</p>
+              <p class="variant-mini-note">M opens migration review before the day rolls forward</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <a class="variant-backlink" href="alternates.html">Back to alternates</a>
+  </main>
+</body>
+</html>

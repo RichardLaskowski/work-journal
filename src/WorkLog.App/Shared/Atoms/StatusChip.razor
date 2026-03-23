@@ -1,0 +1,20 @@
+<span class="status-chip @GetVariantClass()">@Label</span>
+
+@code {
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Variant { get; set; } = "default";
+
+    private string GetVariantClass()
+    {
+        return Variant switch
+        {
+            "active" => "status-chip--active",
+            "blocked" => "status-chip--blocked",
+            "complete" => "status-chip--complete",
+            _ => "status-chip--default",
+        };
+    }
+}

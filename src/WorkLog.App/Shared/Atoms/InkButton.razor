@@ -1,0 +1,33 @@
+<button class="ink-button @GetVariantClass()"
+        type="@ButtonType"
+        disabled="@Disabled"
+        @attributes="AdditionalAttributes">
+    @ChildContent
+</button>
+
+@code {
+    [Parameter]
+    public string ButtonType { get; set; } = "button";
+
+    [Parameter]
+    public string Variant { get; set; } = "secondary";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string GetVariantClass()
+    {
+        return Variant switch
+        {
+            "primary" => "ink-button--primary",
+            "quiet" => "ink-button--quiet",
+            _ => "ink-button--secondary",
+        };
+    }
+}

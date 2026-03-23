@@ -1,0 +1,59 @@
+@using WorkLog.App.Features.Daily.ViewModels
+@using WorkLog.Domain.Days
+
+<article class="migration-row" data-testid="migration-row">
+    <div class="migration-row__body">
+        <div class="migration-row__summary">
+            <p class="migration-row__title">@Row.Title</p>
+            <p class="migration-row__meta">@Row.Meta</p>
+        </div>
+        <StatusChip Label="@GetDecisionLabel()" Variant="@GetDecisionVariant()" />
+    </div>
+    <div class="migration-row__actions">
+        <InkButton Variant="quiet" Disabled="@Disabled" data-testid="migration-carry" @onclick="() => OnCarry.InvokeAsync(Row.TaskId)">Carry</InkButton>
+        <InkButton Variant="quiet" Disabled="@Disabled" data-testid="migration-keep-blocked" @onclick="() => OnKeepBlocked.InvokeAsync(Row.TaskId)">Keep blocked</InkButton>
+        <InkButton Variant="quiet" Disabled="@Disabled" data-testid="migration-leave" @onclick="() => OnLeave.InvokeAsync(Row.TaskId)">Leave behind</InkButton>
+        <InkButton Variant="quiet" Disabled="@Disabled" data-testid="migration-restore" @onclick="() => OnRestore.InvokeAsync(Row.TaskId)">Restore</InkButton>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public MigrationReviewRowViewModel Row { get; set; } = default!;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback<WorkLog.Domain.Tasks.TaskId> OnCarry { get; set; }
+
+    [Parameter]
+    public EventCallback<WorkLog.Domain.Tasks.TaskId> OnKeepBlocked { get; set; }
+
+    [Parameter]
+    public EventCallback<WorkLog.Domain.Tasks.TaskId> OnLeave { get; set; }
+
+    [Parameter]
+    public EventCallback<WorkLog.Domain.Tasks.TaskId> OnRestore { get; set; }
+
+    private string GetDecisionLabel()
+    {
+        return Row.Decision switch
+        {
+            CarryForwardDecision.CarryForward => "Carry forward",
+            CarryForwardDecision.KeepBlocked => "Keep blocked",
+            CarryForwardDecision.LeaveBehind => "Left behind",
+            _ => Row.Decision.ToString(),
+        };
+    }
+
+    private string GetDecisionVariant()
+    {
+        return Row.Decision switch
+        {
+            CarryForwardDecision.KeepBlocked => "blocked",
+            CarryForwardDecision.LeaveBehind => "default",
+            _ => "active",
+        };
+    }
+}

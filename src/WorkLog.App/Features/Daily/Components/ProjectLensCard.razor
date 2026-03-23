@@ -1,0 +1,38 @@
+@using WorkLog.App.Features.Daily.ViewModels
+
+<article class="project-lens-card">
+    <div class="project-lens-card__header">
+        <a class="project-link" href="@BuildProjectHref()">@BuildProjectLabel()</a>
+        <p class="project-lens-card__split">@BuildSplitLabel()</p>
+    </div>
+    <div class="project-lens-card__metrics">
+        <span>Today @Card.TodayMinutes m</span>
+        <span>Week @Card.WeekMinutes m</span>
+    </div>
+    <p class="paper-copy">@Card.TaskSummary</p>
+    <p class="paper-copy">@Card.TagSummary</p>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProjectLensCardViewModel Card { get; set; } = default!;
+
+    private string BuildProjectLabel()
+    {
+        return Card.ProjectSlug == "unassigned"
+            ? "No project"
+            : $"@{Card.ProjectSlug}";
+    }
+
+    private string BuildProjectHref()
+    {
+        return Card.ProjectSlug == "unassigned"
+            ? "/projects/unassigned"
+            : $"/projects/{Card.ProjectSlug}";
+    }
+
+    private string BuildSplitLabel()
+    {
+        return $"Billable {Card.BillableMinutes}m · Non-billable {Card.NonBillableMinutes}m";
+    }
+}

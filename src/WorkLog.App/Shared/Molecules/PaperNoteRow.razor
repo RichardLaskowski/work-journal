@@ -1,0 +1,17 @@
+<div class="paper-note-row" @attributes="AdditionalAttributes">
+    <p class="paper-note-row__label">@Label</p>
+    <div class="paper-note-row__content">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

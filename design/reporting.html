@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reporting Workbench</title>
+  <link rel="stylesheet" href="variants.css">
+</head>
+<body data-prototype-page="reporting">
+  <main class="variant-page">
+    <section class="variant-frame reporting-frame">
+      <div class="variant-panel reporting-panel">
+        <header class="variant-page__header reporting-header">
+          <div class="variant-page__title">
+            <p class="variant-label">Reporting</p>
+            <h1>Work by project</h1>
+            <p class="variant-mini-note">A dedicated reporting workflow for day, week, and month views with itemized hours.</p>
+          </div>
+          <a class="iteration-three-link" href="index.html">Back to daily page</a>
+        </header>
+
+        <section id="reporting-filter-section" class="reporting-section" data-shortcut-section tabindex="-1" aria-labelledby="reporting-filter-title">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Scope</p>
+            <h2 id="reporting-filter-title">Choose a range</h2>
+          </div>
+          <div class="reporting-filter-row">
+            <div class="reporting-pill-group" aria-label="Range filters">
+              <button type="button" class="iteration-three-button iteration-three-button--active" data-report-range="day">Day</button>
+              <button type="button" class="iteration-three-button" data-report-range="week">Week</button>
+              <button type="button" class="iteration-three-button" data-report-range="month">Month</button>
+            </div>
+            <div class="reporting-pill-group" aria-label="Project filters">
+              <button type="button" class="iteration-three-button iteration-three-button--active" data-report-project="all">All projects</button>
+              <button type="button" class="iteration-three-button" data-report-project="platform">@platform</button>
+              <button type="button" class="iteration-three-button" data-report-project="worklog">@worklog</button>
+              <button type="button" class="iteration-three-button" data-report-project="finance">@finance</button>
+              <button type="button" class="iteration-three-button" id="report-billable-toggle" aria-pressed="false">Billable only</button>
+            </div>
+          </div>
+          <p id="reporting-filter-summary" class="variant-prose-preview">Showing day view across all projects.</p>
+        </section>
+
+        <section id="reporting-day-section" class="reporting-section" data-shortcut-section tabindex="-1" data-report-panel="day" aria-labelledby="reporting-day-title">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Day view</p>
+            <h2 id="reporting-day-title">Friday, March 21</h2>
+          </div>
+          <div class="iteration-three-meta-strip reporting-meta-strip">
+            <div>
+              <span class="variant-kicker">Total</span>
+              <p class="iteration-three-meta-value">3h 03m</p>
+            </div>
+            <div>
+              <span class="variant-kicker">Billable</span>
+              <p class="iteration-three-meta-value">2h 10m</p>
+            </div>
+            <div>
+              <span class="variant-kicker">Non-billable</span>
+              <p class="iteration-three-meta-value">53m</p>
+            </div>
+          </div>
+          <div class="reporting-stack">
+            <div class="reporting-project-card" data-project-card="platform">
+              <div class="iteration-three-project-item">
+                <div>
+                  <p class="iteration-three-line-title">@platform</p>
+                  <p class="variant-mini-note">API migration audit, Export CSV confirmation</p>
+                </div>
+                <div class="iteration-three-project-meta">
+                  <span>1h 58m today</span>
+                  <span>2 entries</span>
+                </div>
+              </div>
+              <div class="reporting-bar"><span class="reporting-bar__fill reporting-bar__fill--platform"></span></div>
+              <div class="iteration-three-summary iteration-three-summary--dense">
+                <div>
+                  <p class="iteration-three-line-title">By task</p>
+                  <p class="variant-mini-note">API migration audit 1h 24m · Export CSV confirmation 34m</p>
+                </div>
+                <div>
+                  <p class="iteration-three-line-title">By tag</p>
+                  <p class="variant-mini-note">#backend 1h 58m · #migration 34m</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reporting-project-card" data-project-card="worklog">
+              <div class="iteration-three-project-item">
+                <div>
+                  <p class="iteration-three-line-title">@worklog</p>
+                  <p class="variant-mini-note">Draft stand-up notes, Stand-up prep</p>
+                </div>
+                <div class="iteration-three-project-meta">
+                  <span>25m today</span>
+                  <span>2 entries</span>
+                </div>
+              </div>
+              <div class="reporting-bar"><span class="reporting-bar__fill reporting-bar__fill--worklog"></span></div>
+              <div class="iteration-three-summary iteration-three-summary--dense">
+                <div>
+                  <p class="iteration-three-line-title">By task</p>
+                  <p class="variant-mini-note">Draft stand-up notes 18m · Stand-up prep 7m</p>
+                </div>
+                <div>
+                  <p class="iteration-three-line-title">By tag</p>
+                  <p class="variant-mini-note">#writing 18m · #ux 7m</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="iteration-three-section__heading reporting-subheading">
+            <p class="variant-kicker">Entries</p>
+            <h3>Itemized lines</h3>
+          </div>
+          <ol class="reporting-item-list">
+            <li class="reporting-item-row" data-project-item="platform" data-billable="true">
+              <div>
+                <p class="iteration-three-line-title">10:14 to 11:38 · API migration audit</p>
+                <p class="variant-mini-note">@platform · #backend · billable</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">1h 24m</div>
+            </li>
+            <li class="reporting-item-row" data-project-item="worklog" data-billable="false">
+              <div>
+                <p class="iteration-three-line-title">11:42 to 12:00 · Draft stand-up notes</p>
+                <p class="variant-mini-note">@worklog · #writing · non-billable</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">18m</div>
+            </li>
+            <li class="reporting-item-row" data-project-item="worklog" data-billable="false">
+              <div>
+                <p class="iteration-three-line-title">12:10 to 12:35 · Stand-up prep</p>
+                <p class="variant-mini-note">Ad-hoc · non-billable</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">25m</div>
+            </li>
+            <li class="reporting-item-row" data-project-item="all" data-billable="false">
+              <div>
+                <p class="iteration-three-line-title">12:36 to 12:46 · Email triage</p>
+                <p class="variant-mini-note">Ad-hoc · no task attached</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">10m</div>
+            </li>
+          </ol>
+        </section>
+
+        <section id="reporting-week-section" class="reporting-section" data-shortcut-section tabindex="-1" data-report-panel="week" aria-labelledby="reporting-week-title" hidden>
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Week view</p>
+            <h2 id="reporting-week-title">Week of March 17</h2>
+          </div>
+          <div class="iteration-three-meta-strip reporting-meta-strip">
+            <div>
+              <span class="variant-kicker">Total</span>
+              <p class="iteration-three-meta-value">18h 42m</p>
+            </div>
+            <div>
+              <span class="variant-kicker">Billable</span>
+              <p class="iteration-three-meta-value">14h 31m</p>
+            </div>
+            <div>
+              <span class="variant-kicker">Progress</span>
+              <p class="iteration-three-meta-value">7 tasks closed</p>
+            </div>
+          </div>
+          <div class="iteration-three-section__heading reporting-subheading">
+            <p class="variant-kicker">Roll-up</p>
+            <h3>Totals by day</h3>
+          </div>
+          <ol class="reporting-item-list">
+            <li class="reporting-item-row">
+              <div>
+                <p class="iteration-three-line-title">Mon</p>
+                <p class="variant-mini-note">@platform 3h 14m · @worklog 42m</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">3h 56m</div>
+            </li>
+            <li class="reporting-item-row">
+              <div>
+                <p class="iteration-three-line-title">Tue</p>
+                <p class="variant-mini-note">@platform 2h 48m · @finance 36m</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">3h 24m</div>
+            </li>
+            <li class="reporting-item-row">
+              <div>
+                <p class="iteration-three-line-title">Wed</p>
+                <p class="variant-mini-note">@platform 4h 12m · @worklog 55m</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">5h 07m</div>
+            </li>
+            <li class="reporting-item-row">
+              <div>
+                <p class="iteration-three-line-title">Thu</p>
+                <p class="variant-mini-note">@platform 2h 40m · @worklog 32m</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">3h 12m</div>
+            </li>
+            <li class="reporting-item-row">
+              <div>
+                <p class="iteration-three-line-title">Fri</p>
+                <p class="variant-mini-note">@platform 1h 58m · @worklog 25m · ad-hoc 40m</p>
+              </div>
+              <div class="iteration-three-time iteration-three-time--small">3h 03m</div>
+            </li>
+          </ol>
+          <div class="iteration-three-section__heading reporting-subheading">
+            <p class="variant-kicker">Entries</p>
+            <h3>Itemized by day of week</h3>
+          </div>
+          <div class="reporting-group-list">
+            <section class="reporting-entry-group" data-report-group>
+              <div class="reporting-entry-group__header">
+                <p class="iteration-three-line-title">Wednesday</p>
+                <p class="variant-mini-note" data-report-group-total>1h 54m · 2 entries</p>
+              </div>
+              <ol class="reporting-item-list">
+                <li class="reporting-item-row" data-project-item="platform" data-billable="true" data-duration-minutes="96">
+                  <div>
+                    <p class="iteration-three-line-title">09:18 to 10:54 · API migration audit</p>
+                    <p class="variant-mini-note">@platform · #backend · billable</p>
+                  </div>
+                  <div class="iteration-three-time iteration-three-time--small">1h 36m</div>
+                </li>
+                <li class="reporting-item-row" data-project-item="worklog" data-billable="false" data-duration-minutes="18">
+                  <div>
+                    <p class="iteration-three-line-title">16:08 to 16:26 · Draft stand-up notes</p>
+                    <p class="variant-mini-note">@worklog · #writing · non-billable</p>
+                  </div>
+                  <div class="iteration-three-time iteration-three-time--small">18m</div>
+                </li>
+              </ol>
+            </section>
+            <section class="reporting-entry-group" data-report-group>
+              <div class="reporting-entry-group__header">
+                <p class="iteration-three-line-title">Thursday</p>
+                <p class="variant-mini-note" data-report-group-total>1h 10m · 2 entries</p>
+              </div>
+              <ol class="reporting-item-list">
+                <li class="reporting-item-row" data-project-item="platform" data-billable="true" data-duration-minutes="34">
+                  <div>
+                    <p class="iteration-three-line-title">14:02 to 14:36 · Export CSV confirmation</p>
+                    <p class="variant-mini-note">@platform · #migration · billable</p>
+                  </div>
+                  <div class="iteration-three-time iteration-three-time--small">34m</div>
+                </li>
+                <li class="reporting-item-row" data-project-item="finance" data-billable="true" data-duration-minutes="36">
+                  <div>
+                    <p class="iteration-three-line-title">15:10 to 15:46 · Invoice reconciliation review</p>
+                    <p class="variant-mini-note">@finance · #ops · billable</p>
+                  </div>
+                  <div class="iteration-three-time iteration-three-time--small">36m</div>
+                </li>
+              </ol>
+            </section>
+            <section class="reporting-entry-group" data-report-group>
+              <div class="reporting-entry-group__header">
+                <p class="iteration-three-line-title">Friday</p>
+                <p class="variant-mini-note" data-report-group-total>10m · 1 entry</p>
+              </div>
+              <ol class="reporting-item-list">
+                <li class="reporting-item-row" data-project-item="all" data-billable="false" data-duration-minutes="10">
+                  <div>
+                    <p class="iteration-three-line-title">12:36 to 12:46 · Email triage</p>
+                    <p class="variant-mini-note">Ad-hoc · no task attached</p>
+                  </div>
+                  <div class="iteration-three-time iteration-three-time--small">10m</div>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </section>
+
+        <section id="reporting-month-section" class="reporting-section" data-shortcut-section tabindex="-1" data-report-panel="month" aria-labelledby="reporting-month-title" hidden>
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Month view</p>
+            <h2 id="reporting-month-title">March 2026</h2>
+          </div>
+          <div class="iteration-three-meta-strip reporting-meta-strip">
+            <div>
+              <span class="variant-kicker">Total</span>
+              <p class="iteration-three-meta-value">72h 10m</p>
+            </div>
+            <div>
+              <span class="variant-kicker">Billable ratio</span>
+              <p class="iteration-three-meta-value">78%</p>
+            </div>
+            <div>
+              <span class="variant-kicker">Top project</span>
+              <p class="iteration-three-meta-value">@platform</p>
+            </div>
+          </div>
+          <div class="reporting-stack">
+            <div class="reporting-project-card">
+              <div class="iteration-three-summary iteration-three-summary--dense">
+                <div>
+                  <p class="iteration-three-line-title">Project allocation</p>
+                  <p class="variant-mini-note">@platform 46h 20m · @worklog 11h 15m · @finance 8h 05m · ad-hoc 6h 30m</p>
+                </div>
+                <div>
+                  <p class="iteration-three-line-title">Weekly roll-up</p>
+                  <p class="variant-mini-note">Week 1 16h 18m · Week 2 19h 44m · Week 3 18h 42m · Week 4 17h 26m</p>
+                </div>
+                <div>
+                  <p class="iteration-three-line-title">Tag concentration</p>
+                  <p class="variant-mini-note">#backend 31h · #migration 14h · #writing 9h · #ops 7h</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="iteration-three-section__heading reporting-subheading">
+            <p class="variant-kicker">Entries</p>
+            <h3>Itemized by week, then day</h3>
+          </div>
+          <div class="reporting-group-list">
+            <section class="reporting-entry-group" data-report-group>
+              <div class="reporting-entry-group__header">
+                <p class="iteration-three-line-title">Week of March 3</p>
+                <p class="variant-mini-note" data-report-group-total>2h 42m · 2 entries</p>
+              </div>
+              <div class="reporting-subgroup-list">
+                <section class="reporting-entry-subgroup" data-report-subgroup>
+                  <div class="reporting-entry-subgroup__header">
+                    <p class="iteration-three-line-title">March 4</p>
+                    <p class="variant-mini-note" data-report-subgroup-total>2h 42m · 2 entries</p>
+                  </div>
+                  <ol class="reporting-item-list">
+                    <li class="reporting-item-row" data-project-item="platform" data-billable="true" data-duration-minutes="138">
+                      <div>
+                        <p class="iteration-three-line-title">09:00 to 11:18 · Contract export parity check</p>
+                        <p class="variant-mini-note">@platform · #backend · billable</p>
+                      </div>
+                      <div class="iteration-three-time iteration-three-time--small">2h 18m</div>
+                    </li>
+                    <li class="reporting-item-row" data-project-item="all" data-billable="false" data-duration-minutes="24">
+                      <div>
+                        <p class="iteration-three-line-title">15:12 to 15:36 · Ad-hoc stakeholder sync</p>
+                        <p class="variant-mini-note">Ad-hoc · no task attached</p>
+                      </div>
+                      <div class="iteration-three-time iteration-three-time--small">24m</div>
+                    </li>
+                  </ol>
+                </section>
+              </div>
+            </section>
+            <section class="reporting-entry-group" data-report-group>
+              <div class="reporting-entry-group__header">
+                <p class="iteration-three-line-title">Week of March 10</p>
+                <p class="variant-mini-note" data-report-group-total>1h 53m · 2 entries</p>
+              </div>
+              <div class="reporting-subgroup-list">
+                <section class="reporting-entry-subgroup" data-report-subgroup>
+                  <div class="reporting-entry-subgroup__header">
+                    <p class="iteration-three-line-title">March 11</p>
+                    <p class="variant-mini-note" data-report-subgroup-total>1h 53m · 2 entries</p>
+                  </div>
+                  <ol class="reporting-item-list">
+                    <li class="reporting-item-row" data-project-item="finance" data-billable="true" data-duration-minutes="68">
+                      <div>
+                        <p class="iteration-three-line-title">10:08 to 11:16 · Invoice reconciliation review</p>
+                        <p class="variant-mini-note">@finance · #ops · billable</p>
+                      </div>
+                      <div class="iteration-three-time iteration-three-time--small">1h 08m</div>
+                    </li>
+                    <li class="reporting-item-row" data-project-item="platform" data-billable="true" data-duration-minutes="45">
+                      <div>
+                        <p class="iteration-three-line-title">13:20 to 14:05 · API migration audit</p>
+                        <p class="variant-mini-note">@platform · #migration · billable</p>
+                      </div>
+                      <div class="iteration-three-time iteration-three-time--small">45m</div>
+                    </li>
+                  </ol>
+                </section>
+              </div>
+            </section>
+            <section class="reporting-entry-group" data-report-group>
+              <div class="reporting-entry-group__header">
+                <p class="iteration-three-line-title">Week of March 17</p>
+                <p class="variant-mini-note" data-report-group-total>42m · 1 entry</p>
+              </div>
+              <div class="reporting-subgroup-list">
+                <section class="reporting-entry-subgroup" data-report-subgroup>
+                  <div class="reporting-entry-subgroup__header">
+                    <p class="iteration-three-line-title">March 18</p>
+                    <p class="variant-mini-note" data-report-subgroup-total>42m · 1 entry</p>
+                  </div>
+                  <ol class="reporting-item-list">
+                    <li class="reporting-item-row" data-project-item="worklog" data-billable="false" data-duration-minutes="42">
+                      <div>
+                        <p class="iteration-three-line-title">14:40 to 15:22 · Refine stand-up summary copy</p>
+                        <p class="variant-mini-note">@worklog · #ux · non-billable</p>
+                      </div>
+                      <div class="iteration-three-time iteration-three-time--small">42m</div>
+                    </li>
+                  </ol>
+                </section>
+              </div>
+            </section>
+            <section class="reporting-entry-group" data-report-group>
+              <div class="reporting-entry-group__header">
+                <p class="iteration-three-line-title">Week of March 17</p>
+                <p class="variant-mini-note" data-report-group-total>36m · 1 entry</p>
+              </div>
+              <div class="reporting-subgroup-list">
+                <section class="reporting-entry-subgroup" data-report-subgroup>
+                  <div class="reporting-entry-subgroup__header">
+                    <p class="iteration-three-line-title">March 20</p>
+                    <p class="variant-mini-note" data-report-subgroup-total>36m · 1 entry</p>
+                  </div>
+                  <ol class="reporting-item-list">
+                    <li class="reporting-item-row" data-project-item="all" data-billable="false" data-duration-minutes="36">
+                      <div>
+                        <p class="iteration-three-line-title">11:10 to 11:46 · Ad-hoc stakeholder sync</p>
+                        <p class="variant-mini-note">Ad-hoc · no task attached</p>
+                      </div>
+                      <div class="iteration-three-time iteration-three-time--small">36m</div>
+                    </li>
+                  </ol>
+                </section>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="reporting-workflow-section" class="reporting-section" data-shortcut-section tabindex="-1" aria-labelledby="reporting-workflow-title">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Workflow</p>
+            <h2 id="reporting-workflow-title">Change the lens</h2>
+          </div>
+          <div class="iteration-three-summary iteration-three-summary--dense">
+            <div>
+              <p class="iteration-three-line-title">Day</p>
+              <p class="variant-mini-note">Inspect exact entries, billable flags, and ad-hoc time for one daily page.</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Week</p>
+              <p class="variant-mini-note">Aggregate daily totals, compare projects, and track task progress across the week.</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Month</p>
+              <p class="variant-mini-note">Review allocation, billable ratio, and longer-running projects before planning the next cycle.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="reporting-shortcuts-section" class="reporting-section" data-shortcut-section tabindex="-1" aria-labelledby="reporting-shortcuts-title">
+          <div class="iteration-three-section__heading">
+            <p class="variant-kicker">Keyboard</p>
+            <h2 id="reporting-shortcuts-title">Reporting rhythm</h2>
+          </div>
+          <div class="iteration-three-summary iteration-three-summary--dense">
+            <div>
+              <p class="iteration-three-line-title">Ranges</p>
+              <p class="variant-mini-note">1 / 2 / 3 switches day, week, and month.</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Filters</p>
+              <p class="variant-mini-note">P cycles project filters. B toggles billable-only itemized entries.</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Move</p>
+              <p class="variant-mini-note">J / K moves between reporting sections.</p>
+            </div>
+            <div>
+              <p class="iteration-three-line-title">Daily page</p>
+              <p class="variant-mini-note">D returns to the daily page without touching the mouse.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <a class="variant-backlink" href="alternates.html">Back to alternates</a>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

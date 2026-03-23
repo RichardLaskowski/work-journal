@@ -1,0 +1,40 @@
+<section class="paper-section" @attributes="AdditionalAttributes">
+    <header class="paper-section__header">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Kicker))
+            {
+                <p class="paper-section__kicker">@Kicker</p>
+            }
+
+            <h2 class="paper-section__title">@Title</h2>
+        </div>
+
+        @if (Actions is not null)
+        {
+            <div class="paper-section__actions">
+                @Actions
+            </div>
+        }
+    </header>
+
+    <div class="paper-section__content">
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    [Parameter]
+    public string Kicker { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

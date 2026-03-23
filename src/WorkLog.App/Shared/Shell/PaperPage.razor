@@ -1,0 +1,45 @@
+@if (!string.IsNullOrWhiteSpace(Title))
+{
+    <PageTitle>@Title</PageTitle>
+}
+
+<section class="paper-page">
+    <header class="paper-page__header">
+        <div class="paper-page__title-block">
+            <p class="paper-page__kicker">@Kicker</p>
+            <h1>@Title</h1>
+            @if (!string.IsNullOrWhiteSpace(Summary))
+            {
+                <p class="paper-page__summary">@Summary</p>
+            }
+        </div>
+
+        @if (HeaderAside is not null)
+        {
+            <div class="paper-page__aside">
+                @HeaderAside
+            </div>
+        }
+    </header>
+
+    <div class="paper-page__content">
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    [Parameter]
+    public string Kicker { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Summary { get; set; }
+
+    [Parameter]
+    public RenderFragment? HeaderAside { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

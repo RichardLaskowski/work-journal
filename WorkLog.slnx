@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WorkLog.App/WorkLog.App.csproj" />
+    <Project Path="src/WorkLog.Application/WorkLog.Application.csproj" />
+    <Project Path="src/WorkLog.Domain/WorkLog.Domain.csproj" />
+    <Project Path="src/WorkLog.Infrastructure/WorkLog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WorkLog.App.Tests/WorkLog.App.Tests.csproj" />
+    <Project Path="tests/WorkLog.Application.Tests/WorkLog.Application.Tests.csproj" />
+    <Project Path="tests/WorkLog.Domain.Tests/WorkLog.Domain.Tests.csproj" />
+    <Project Path="tests/WorkLog.E2E.Tests/WorkLog.E2E.Tests.csproj" />
+    <Project Path="tests/WorkLog.Infrastructure.Tests/WorkLog.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>
