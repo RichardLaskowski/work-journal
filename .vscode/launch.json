@@ -5,9 +5,9 @@
       "name": "Debug WorkLog App (Edge)",
       "type": "blazorwasm",
       "request": "launch",
-      "preLaunchTask": "watch-worklog-app-https",
+      "preLaunchTask": "run-worklog-app-http-background",
       "cwd": "${workspaceFolder}/src/WorkLog.App",
-      "url": "https://localhost:7039",
+      "url": "http://127.0.0.1:5237",
       "browser": "edge",
       "timeout": 60000
     },
@@ -15,9 +15,9 @@
       "name": "Debug WorkLog App (Chrome)",
       "type": "blazorwasm",
       "request": "launch",
-      "preLaunchTask": "watch-worklog-app-https",
+      "preLaunchTask": "run-worklog-app-http-background",
       "cwd": "${workspaceFolder}/src/WorkLog.App",
-      "url": "https://localhost:7039",
+      "url": "http://127.0.0.1:5237",
       "browser": "chrome",
       "timeout": 60000
     },
@@ -25,7 +25,7 @@
       "name": "Attach to WorkLog App (Edge)",
       "type": "blazorwasm",
       "request": "attach",
-      "url": "https://localhost:7039",
+      "url": "http://127.0.0.1:5237",
       "browser": "edge",
       "timeout": 60000
     },
@@ -33,7 +33,7 @@
       "name": "Attach to WorkLog App (Chrome)",
       "type": "blazorwasm",
       "request": "attach",
-      "url": "https://localhost:7039",
+      "url": "http://127.0.0.1:5237",
       "browser": "chrome",
       "timeout": 60000
     }

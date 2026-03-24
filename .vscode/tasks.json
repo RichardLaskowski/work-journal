@@ -29,6 +29,40 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "run-worklog-app-http",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+          "${workspaceFolder}/src/WorkLog.App/WorkLog.App.csproj",
+          "--urls",
+          "http://127.0.0.1:5237"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "run-worklog-app-http-background",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/src/WorkLog.App/WorkLog.App.csproj",
+        "--urls",
+        "http://127.0.0.1:5237"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "base": "$msCompile",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*$",
+          "endsPattern": "Now listening on:\\s+http://127.0.0.1:5237"
+        }
+      }
+    },
+    {
       "label": "watch-worklog-app-https",
       "type": "process",
       "command": "dotnet",
@@ -47,6 +81,28 @@
           "activeOnStart": true,
           "beginsPattern": "^.*$",
           "endsPattern": "Now listening on:\\s+https://localhost:7039"
+        }
+      }
+    },
+    {
+      "label": "watch-worklog-app-http",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "watch",
+        "--project",
+        "${workspaceFolder}/src/WorkLog.App/WorkLog.App.csproj",
+        "run",
+        "--urls",
+        "http://127.0.0.1:5237"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "base": "$msCompile",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*$",
+          "endsPattern": "Now listening on:\\s+http://127.0.0.1:5237"
         }
       }
     },
