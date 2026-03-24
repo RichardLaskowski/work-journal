@@ -7,25 +7,50 @@
         <div class="daily-task-row__marker @GetMarkerClass()" aria-hidden="true"></div>
         <div class="daily-task-row__summary">
             <div class="daily-task-row__header">
-                <p class="daily-task-row__title">@Row.Title</p>
+                <div class="daily-task-row__title-block">
+                    <p class="daily-task-row__title">@Row.Title</p>
+                    <p class="daily-task-row__meta">@BuildMetaLine()</p>
+                </div>
                 <div class="daily-task-row__time">@BuildTimeLine()</div>
             </div>
-            <p class="daily-task-row__meta">@BuildMetaLine()</p>
             <div class="daily-task-row__footer">
                 <div class="daily-task-row__status">
-                    <StatusChip Label="@GetTaskLabel()" Variant="@GetTaskVariant()" />
-                    @if (Row.SessionState is not null)
+                    <span class="daily-task-row__status-text @GetTaskStatusClass()">@GetTaskLabel()</span>
+                    @if (TryGetSessionLabel() is { } sessionLabel)
                     {
-                        <StatusChip Label="@Row.SessionState.Value.ToString()" Variant="active" />
+                        <span class="daily-task-row__status-text @GetSessionStatusClass()">@sessionLabel</span>
                     }
                 </div>
                 <div class="daily-task-row__actions">
-                    <InkButton Variant="quiet" Disabled="@(!CanStart())" @onclick="() => OnStart.InvokeAsync(Row.Id)">Start</InkButton>
-                    <InkButton Variant="quiet" Disabled="@(!CanPause())" @onclick="() => OnPause.InvokeAsync(Row.Id)">Pause</InkButton>
-                    <InkButton Variant="quiet" Disabled="@(!CanResume())" @onclick="() => OnResume.InvokeAsync(Row.Id)">Resume</InkButton>
-                    <InkButton Variant="quiet" Disabled="@(!CanStop())" @onclick="() => OnStop.InvokeAsync(Row.Id)">Stop</InkButton>
-                    <InkButton Variant="quiet" Disabled="@(Row.TaskState == TaskState.Completed)" @onclick="() => OnComplete.InvokeAsync(Row.Id)">Done</InkButton>
-                    <InkButton Variant="quiet" Disabled="@(Row.TaskState == TaskState.Blocked || Row.TaskState == TaskState.Completed)" @onclick="() => OnBlock.InvokeAsync(Row.Id)">Block</InkButton>
+                    @if (CanPause())
+                    {
+                        <button type="button" class="daily-task-row__action daily-task-row__action--primary" @onclick="() => OnPause.InvokeAsync(Row.Id)">Pause</button>
+                    }
+
+                    @if (CanResume())
+                    {
+                        <button type="button" class="daily-task-row__action daily-task-row__action--primary" @onclick="() => OnResume.InvokeAsync(Row.Id)">Resume</button>
+                    }
+
+                    @if (CanStart())
+                    {
+                        <button type="button" class="daily-task-row__action daily-task-row__action--primary" @onclick="() => OnStart.InvokeAsync(Row.Id)">Start</button>
+                    }
+
+                    @if (CanStop())
+                    {
+                        <button type="button" class="daily-task-row__action" @onclick="() => OnStop.InvokeAsync(Row.Id)">Stop</button>
+                    }
+
+                    @if (CanComplete())
+                    {
+                        <button type="button" class="daily-task-row__action" @onclick="() => OnComplete.InvokeAsync(Row.Id)">Done</button>
+                    }
+
+                    @if (CanBlock())
+                    {
+                        <button type="button" class="daily-task-row__action" @onclick="() => OnBlock.InvokeAsync(Row.Id)">Block</button>
+                    }
                 </div>
             </div>
         </div>
@@ -74,6 +99,16 @@
         return Row.SessionState is WorkSessionState.Active or WorkSessionState.Paused;
     }
 
+    private bool CanComplete()
+    {
+        return Row.TaskState != TaskState.Completed && Row.SessionState != WorkSessionState.Active;
+    }
+
+    private bool CanBlock()
+    {
+        return Row.TaskState is not TaskState.Blocked and not TaskState.Completed && Row.SessionState != WorkSessionState.Active;
+    }
+
     private string BuildMetaLine()
     {
         var projectText = string.IsNullOrWhiteSpace(Row.ProjectSlug) ? "No project" : $"@{Row.ProjectSlug}";
@@ -99,14 +134,36 @@
         };
     }
 
-    private string GetTaskVariant()
+    private string GetTaskStatusClass()
     {
         return Row.TaskState switch
         {
-            TaskState.InProgress => "active",
-            TaskState.Blocked => "blocked",
-            TaskState.Completed => "complete",
-            _ => "default",
+            TaskState.InProgress => "daily-task-row__status-text--active",
+            TaskState.Blocked => "daily-task-row__status-text--blocked",
+            TaskState.Completed => "daily-task-row__status-text--complete",
+            _ => string.Empty,
+        };
+    }
+
+    private string GetSessionStatusClass()
+    {
+        return Row.SessionState switch
+        {
+            WorkSessionState.Active => "daily-task-row__status-text--active",
+            WorkSessionState.Paused => string.Empty,
+            WorkSessionState.Logged => "daily-task-row__status-text--complete",
+            _ => string.Empty,
+        };
+    }
+
+    private string? TryGetSessionLabel()
+    {
+        return Row.SessionState switch
+        {
+            WorkSessionState.Active => "Timer Running",
+            WorkSessionState.Paused => "Paused",
+            WorkSessionState.Logged => "Logged",
+            _ => null,
         };
     }
 

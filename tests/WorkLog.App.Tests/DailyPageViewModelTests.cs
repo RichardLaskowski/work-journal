@@ -93,7 +93,9 @@ public sealed class DailyPageViewModelTests
         await viewModel.StopTaskAsync(task.Id);
 
         Assert.Equal(1, viewModel.LoggedEntryCount);
-        Assert.True(viewModel.InProgressTasks[0].LoggedMinutes >= 12);
+        Assert.Equal(12, viewModel.InProgressTasks[0].LoggedMinutes);
+        Assert.Equal(0, viewModel.InProgressTasks[0].ActiveMinutes);
+        Assert.Equal(WorkSessionState.Logged, viewModel.InProgressTasks[0].SessionState);
     }
 
     [Fact]

@@ -275,7 +275,7 @@ public sealed class DailyPageViewModel
                     .Where(entry => entry.TaskId == task.Id)
                     .Sum(entry => entry.DurationSeconds / 60);
 
-                var activeMinutes = session is null
+                var activeMinutes = session is null || session.State == WorkSessionState.Logged
                     ? 0
                     : session.AccumulatedSeconds / 60 + (session.State == WorkSessionState.Active ? (long)(utcNowFactory() - session.LastStateChangedAtUtc).TotalMinutes : 0);
 

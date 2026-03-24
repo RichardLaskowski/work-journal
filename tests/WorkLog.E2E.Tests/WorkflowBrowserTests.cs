@@ -45,6 +45,35 @@ public sealed class WorkflowBrowserTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task MigrationReview_StagesTheWorkflowAndRevealsStandupAfterConfirm()
+    {
+        await page.GotoAsync($"{BaseUrl}/day/2026-03-21");
+        await page.WaitForSelectorAsync("[data-testid='quick-capture-input']");
+
+        await CommitQuickCaptureAsync("task: Progressive migration audit @platform #backend");
+        await CommitQuickCaptureAsync("task: Review release notes @platform #ops");
+
+        await page.GotoAsync($"{BaseUrl}/day/2026-03-22");
+        await page.WaitForSelectorAsync("[data-testid='migration-section']");
+
+        Assert.Equal(
+            "Step 2 of 4",
+            (await page.GetByTestId("migration-stage-label").TextContentAsync())?.Trim());
+
+        Assert.Equal(0, await page.GetByTestId("standup-surface").CountAsync());
+
+        await page.GetByTestId("migration-confirm").ClickAsync();
+        await page.WaitForSelectorAsync("[data-testid='migration-locked']");
+
+        Assert.Equal(
+            "Step 4 of 4",
+            (await page.GetByTestId("migration-stage-label").TextContentAsync())?.Trim());
+
+        Assert.Equal(1, await page.GetByTestId("standup-surface").CountAsync());
+        Assert.Contains("Today I will focus on", await page.GetByTestId("standup-preview").TextContentAsync() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task ReportingPage_UpdatesTotalsAndEntriesFromSelectors()
     {
         await SeedTimeEntryAsync("2026-03-21", "time: 1h api audit @platform #backend");
@@ -108,6 +137,94 @@ public sealed class WorkflowBrowserTests : IAsyncLifetime
         await page.WaitForSelectorAsync("text=Week of");
     }
 
+    [Fact]
+    public async Task DailyNavigation_UsesRelativeLabelsNearTodayAndDatesForOlderHistory()
+    {
+        await page.GotoAsync(BaseUrl);
+        await page.WaitForSelectorAsync("[data-testid='quick-capture-input']");
+
+        Assert.Equal(
+            ["YESTERDAY", "TODAY", "TOMORROW"],
+            await GetNavButtonTextsAsync());
+
+        await page.GotoAsync($"{BaseUrl}/day/2026-03-22");
+        await page.WaitForSelectorAsync(".paper-date-nav button");
+
+        Assert.Equal(
+            ["SAT, MAR 21", "YESTERDAY", "TODAY"],
+            await GetNavButtonTextsAsync());
+
+        await page.GotoAsync($"{BaseUrl}/day/2026-03-21");
+        await page.WaitForSelectorAsync(".paper-date-nav button");
+
+        Assert.Equal(
+            ["FRI, MAR 20", "SAT, MAR 21", "SUN, MAR 22"],
+            await GetNavButtonTextsAsync());
+    }
+
+    [Fact]
+    public async Task KeyboardShortcuts_MoveFocusAndNavigateAcrossDailyReportingAndProjectPages()
+    {
+        await SeedTimeEntryAsync("2026-03-23", "time: 45m csv review @platform #ops");
+
+        await page.GotoAsync(BaseUrl);
+        await page.WaitForSelectorAsync("[data-testid='quick-capture-input']");
+
+        await page.Keyboard.PressAsync("c");
+        Assert.Equal(
+            "worklog-quick-capture-input",
+            await page.EvaluateAsync<string>("document.activeElement?.id ?? ''"));
+
+        await page.Keyboard.PressAsync("Escape");
+        await page.Keyboard.PressAsync("m");
+        Assert.Equal(
+            "worklog-section-migration",
+            await page.EvaluateAsync<string>("document.activeElement?.id ?? ''"));
+
+        await page.Keyboard.PressAsync("r");
+        await page.WaitForURLAsync("**/reports");
+
+        await page.Keyboard.PressAsync("b");
+        await page.WaitForTimeoutAsync(150);
+        Assert.Contains("Billable only.", await page.TextContentAsync("body"), StringComparison.OrdinalIgnoreCase);
+
+        await page.Keyboard.PressAsync("p");
+        await page.WaitForTimeoutAsync(150);
+        Assert.Contains("@platform", await page.TextContentAsync("body"), StringComparison.OrdinalIgnoreCase);
+
+        await page.Keyboard.PressAsync("d");
+        await page.WaitForURLAsync("**/");
+
+        await page.GotoAsync($"{BaseUrl}/projects/platform");
+        await page.WaitForSelectorAsync("[data-testid='project-total']");
+
+        await page.Keyboard.PressAsync("2");
+        await page.WaitForTimeoutAsync(150);
+        Assert.Contains("Mar 23 to Mar 29", await page.TextContentAsync("body"), StringComparison.OrdinalIgnoreCase);
+
+        await page.Keyboard.PressAsync("d");
+        await page.WaitForURLAsync("**/");
+    }
+
+    [Fact]
+    public async Task ActiveTimer_ReadoutAdvancesInRealTime()
+    {
+        await page.GotoAsync($"{BaseUrl}/day/2026-03-23");
+        await page.WaitForSelectorAsync("[data-testid='quick-capture-input']");
+
+        await CommitQuickCaptureAsync("task: Live timer verification @platform #ops");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Start" }).First.ClickAsync();
+
+        await page.WaitForSelectorAsync("text=Active");
+
+        var initialReadout = (await page.Locator("[data-testid='active-timer'] .timer-band__readout").TextContentAsync())?.Trim();
+        await page.WaitForTimeoutAsync(2100);
+        var updatedReadout = (await page.Locator("[data-testid='active-timer'] .timer-band__readout").TextContentAsync())?.Trim();
+
+        Assert.NotEqual(initialReadout, updatedReadout);
+        Assert.Matches(@"^(?:\d{2}:)?\d{2}:\d{2}$", updatedReadout ?? string.Empty);
+    }
+
     public async Task InitializeAsync()
     {
         serverProcess = StartServer();
@@ -157,6 +274,13 @@ public sealed class WorkflowBrowserTests : IAsyncLifetime
         await page.GetByTestId("quick-capture-input").FillAsync(command);
         await page.GetByTestId("quick-capture-commit").ClickAsync();
         await page.WaitForTimeoutAsync(150);
+    }
+
+    private async Task<IReadOnlyList<string>> GetNavButtonTextsAsync()
+    {
+        return (await page.Locator(".paper-date-nav button").AllInnerTextsAsync())
+            .Select(text => text.Trim().ToUpperInvariant())
+            .ToArray();
     }
 
     private static Process StartServer()

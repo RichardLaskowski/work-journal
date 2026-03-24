@@ -2,9 +2,14 @@
 @using WorkLog.Application.Features.Reporting
 @inject IReportingService ReportingService
 
+<div class="worklog-page" data-worklog-page="project">
 <PaperPage Kicker="Project"
            Title="@BuildTitle()"
            Summary="Project-specific reporting surface with filtered totals, grouped entries, and top tags.">
+    <HeaderAside>
+        <a class="paper-page__link" data-worklog-back-daily="true" href="/">Back to daily page</a>
+    </HeaderAside>
+    <ChildContent>
     @if (report is null)
     {
         <PaperSection Kicker="Status" Title="Loading">
@@ -13,7 +18,7 @@
     }
     else
     {
-        <section class="metric-strip" aria-label="Project overview">
+        <section class="metric-strip" aria-label="Project overview" id="worklog-section-overview" data-worklog-section="overview" tabindex="-1">
             <div class="metric-card">
                 <span class="metric-card__label">Project</span>
                 <p class="metric-card__value" data-testid="project-title">@BuildProjectLabel()</p>
@@ -28,29 +33,38 @@
             </div>
         </section>
 
-        <PaperSection Kicker="Selectors" Title="Adjust range">
+        <PaperSection Kicker="Selectors" Title="Adjust range" AdditionalAttributes="@BuildSectionAttributes("selectors")">
             <div class="selector-stack">
-                <div class="selector-bar">
-                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Day)" data-testid="project-range-day" @onclick="() => SetRangeAsync(ReportingRangeKind.Day)">Day</InkButton>
-                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Week)" data-testid="project-range-week" @onclick="() => SetRangeAsync(ReportingRangeKind.Week)">Week</InkButton>
-                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Month)" data-testid="project-range-month" @onclick="() => SetRangeAsync(ReportingRangeKind.Month)">Month</InkButton>
+                <div class="selector-group">
+                    <p class="selector-group__label">Range</p>
+                    <div class="selector-bar">
+                        <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Day)" data-testid="project-range-day" @onclick="() => SetRangeAsync(ReportingRangeKind.Day)">Day</InkButton>
+                        <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Week)" data-testid="project-range-week" @onclick="() => SetRangeAsync(ReportingRangeKind.Week)">Week</InkButton>
+                        <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Month)" data-testid="project-range-month" @onclick="() => SetRangeAsync(ReportingRangeKind.Month)">Month</InkButton>
+                    </div>
                 </div>
-                <div class="selector-grid selector-grid--two-up">
-                    <input class="ink-input" data-testid="project-date" type="date" value="@focusDateText" @onchange="HandleDateChanged" />
-                    <div class="toggle-row" data-testid="project-tags-summary">
-                        <span>@BuildTagSummary()</span>
+                <div class="selector-group">
+                    <p class="selector-group__label">Inputs</p>
+                    <div class="selector-grid selector-grid--two-up">
+                        <label class="selector-field">
+                            <span class="selector-field__label">Focus date</span>
+                            <input class="ink-input" data-testid="project-date" type="date" value="@focusDateText" @onchange="HandleDateChanged" />
+                        </label>
+                        <div class="toggle-row" data-testid="project-tags-summary">
+                            <span>@BuildTagSummary()</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </PaperSection>
 
-        <PaperSection Kicker="Breakdown" Title="Project summary">
+        <PaperSection Kicker="Breakdown" Title="Project summary" AdditionalAttributes="@BuildSectionAttributes("summary")">
             <article class="report-card" data-testid="project-summary-card">
                 <div class="report-card__header">
                     <p class="project-lens-card__title">@BuildRangeLabel()</p>
-                    <StatusChip Label="@BuildEntryCountLabel()" Variant="active" />
+                    <p class="reporting-marker">@BuildEntryCountLabel()</p>
                 </div>
-                <div class="project-lens-card__metrics">
+                <div class="project-lens-card__metrics reporting-card-metrics">
                     <span>Billable @FormatMinutes(report.BillableMinutes)</span>
                     <span>Non-billable @FormatMinutes(report.TotalMinutes - report.BillableMinutes)</span>
                 </div>
@@ -58,7 +72,7 @@
             </article>
         </PaperSection>
 
-        <PaperSection Kicker="Entries" Title="Work log">
+        <PaperSection Kicker="Entries" Title="Work log" AdditionalAttributes="@BuildSectionAttributes("entries")">
             @if (report.Buckets.Count == 0)
             {
                 <p class="paper-copy">No logged entries for this project in the selected range.</p>
@@ -71,7 +85,7 @@
                         <article class="report-bucket">
                             <div class="report-bucket__header">
                                 <p class="migration-summary-card__title">@bucket.Label</p>
-                                <StatusChip Label="@FormatMinutes(bucket.TotalMinutes)" Variant="active" />
+                                <p class="reporting-marker">@FormatMinutes(bucket.TotalMinutes)</p>
                             </div>
                             <div class="report-day-list">
                                 @foreach (var day in bucket.Days)
@@ -79,7 +93,7 @@
                                     <section class="report-day">
                                         <div class="report-day__header">
                                             <p class="migration-summary-card__title">@day.Label</p>
-                                            <p class="paper-copy">Total @FormatMinutes(day.TotalMinutes) · Billable @FormatMinutes(day.BillableMinutes)</p>
+                                            <p class="reporting-summary-text">Total @FormatMinutes(day.TotalMinutes) · Billable @FormatMinutes(day.BillableMinutes)</p>
                                         </div>
                                         <ul class="report-entry-list">
                                             @foreach (var entry in day.Entries)
@@ -89,7 +103,7 @@
                                                         <p class="migration-row__title">@entry.Title</p>
                                                         <p class="paper-copy">@BuildEntryMeta(entry)</p>
                                                     </div>
-                                                    <StatusChip Label="@FormatMinutes(entry.Minutes)" Variant="active" />
+                                                    <div class="reporting-entry-time">@FormatMinutes(entry.Minutes)</div>
                                                 </li>
                                             }
                                         </ul>
@@ -102,7 +116,9 @@
             }
         </PaperSection>
     }
+    </ChildContent>
 </PaperPage>
+</div>
 
 @code {
     private ReportingResult? report;
@@ -199,5 +215,15 @@
         }
 
         return $"{hours}h {minutes}m";
+    }
+
+    private IReadOnlyDictionary<string, object> BuildSectionAttributes(string sectionId)
+    {
+        return new Dictionary<string, object>
+        {
+            ["id"] = $"worklog-section-{sectionId}",
+            ["data-worklog-section"] = sectionId,
+            ["tabindex"] = "-1",
+        };
     }
 }

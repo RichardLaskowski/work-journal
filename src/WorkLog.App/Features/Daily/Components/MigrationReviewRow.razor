@@ -7,7 +7,7 @@
             <p class="migration-row__title">@Row.Title</p>
             <p class="migration-row__meta">@Row.Meta</p>
         </div>
-        <StatusChip Label="@GetDecisionLabel()" Variant="@GetDecisionVariant()" />
+        <p class="migration-row__decision @GetDecisionClass()">@GetDecisionLabel()</p>
     </div>
     <div class="migration-row__actions">
         <InkButton Variant="quiet" Disabled="@Disabled" data-testid="migration-carry" @onclick="() => OnCarry.InvokeAsync(Row.TaskId)">Carry</InkButton>
@@ -47,13 +47,14 @@
         };
     }
 
-    private string GetDecisionVariant()
+    private string GetDecisionClass()
     {
         return Row.Decision switch
         {
-            CarryForwardDecision.KeepBlocked => "blocked",
-            CarryForwardDecision.LeaveBehind => "default",
-            _ => "active",
+            CarryForwardDecision.CarryForward => "migration-row__decision--carry",
+            CarryForwardDecision.KeepBlocked => "migration-row__decision--blocked",
+            CarryForwardDecision.LeaveBehind => "migration-row__decision--left",
+            _ => string.Empty,
         };
     }
 }

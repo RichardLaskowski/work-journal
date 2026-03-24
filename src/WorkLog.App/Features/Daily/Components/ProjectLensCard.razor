@@ -2,15 +2,23 @@
 
 <article class="project-lens-card">
     <div class="project-lens-card__header">
-        <a class="project-link" href="@BuildProjectHref()">@BuildProjectLabel()</a>
-        <p class="project-lens-card__split">@BuildSplitLabel()</p>
+        <div class="project-lens-card__heading">
+            <a class="project-link" href="@BuildProjectHref()">@BuildProjectLabel()</a>
+            <p class="project-lens-card__split">@BuildSplitLabel()</p>
+        </div>
+        <div class="project-lens-card__metrics reporting-card-metrics">
+            <span>Today @FormatMinutes(Card.TodayMinutes)</span>
+            <span>Week @FormatMinutes(Card.WeekMinutes)</span>
+        </div>
     </div>
-    <div class="project-lens-card__metrics">
-        <span>Today @Card.TodayMinutes m</span>
-        <span>Week @Card.WeekMinutes m</span>
+    <div class="paper-note-stack project-lens-card__notes">
+        <PaperNoteRow Label="Task focus">
+            <p class="paper-copy">@Card.TaskSummary</p>
+        </PaperNoteRow>
+        <PaperNoteRow Label="Tags">
+            <p class="paper-copy">@Card.TagSummary</p>
+        </PaperNoteRow>
     </div>
-    <p class="paper-copy">@Card.TaskSummary</p>
-    <p class="paper-copy">@Card.TagSummary</p>
 </article>
 
 @code {
@@ -33,6 +41,24 @@
 
     private string BuildSplitLabel()
     {
-        return $"Billable {Card.BillableMinutes}m · Non-billable {Card.NonBillableMinutes}m";
+        return $"Billable {FormatMinutes(Card.BillableMinutes)} · Non-billable {FormatMinutes(Card.NonBillableMinutes)}";
+    }
+
+    private static string FormatMinutes(long totalMinutes)
+    {
+        var hours = totalMinutes / 60;
+        var minutes = totalMinutes % 60;
+
+        if (hours == 0)
+        {
+            return $"{minutes}m";
+        }
+
+        if (minutes == 0)
+        {
+            return $"{hours}h";
+        }
+
+        return $"{hours}h {minutes}m";
     }
 }

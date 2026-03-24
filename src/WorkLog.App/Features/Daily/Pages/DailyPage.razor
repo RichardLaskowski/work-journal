@@ -1,6 +1,8 @@
 @page "/"
 @page "/day/{DateText}"
+@implements IDisposable
 @using WorkLog.App.Features.Daily.ViewModels
+@inject NavigationManager NavigationManager
 @using WorkLog.Domain.Days
 @using WorkLog.Domain.Tasks
 @using WorkLog.Domain.TimeTracking
@@ -15,16 +17,30 @@
 @inject IReportingService ReportingService
 @inject ITimerCoordinatorService TimerCoordinatorService
 
-<PaperPage Kicker="Daily Workspace"
-           Title="@viewModel.Title"
-           Summary="Structured, quiet, and always scannable.">
-    <HeaderAside>
-        <div class="paper-page__nav-stack">
-            <div class="paper-date-nav">@BuildDateNavigation()</div>
-            <a class="paper-page__link" href="/reports">Open reporting</a>
-        </div>
-    </HeaderAside>
-    <ChildContent>
+<div class="worklog-page" data-worklog-page="daily">
+    <PaperPage Kicker="Daily Workspace"
+               Title="@viewModel.Title"
+               Summary="Structured, quiet, and always scannable.">
+        <HeaderAside>
+            <div class="paper-page__nav-stack">
+                <div class="paper-date-nav" aria-label="Day navigation">
+                    <InkButton Variant="quiet"
+                               @onclick="() => NavigateToDayAsync(viewModel.CurrentDayId.Value.AddDays(-1))">
+                        @BuildDayNavigationLabel(viewModel.CurrentDayId.Value.AddDays(-1), -1)
+                    </InkButton>
+                    <InkButton Variant="@GetCurrentDayVariant()"
+                               @onclick="() => NavigateToDayAsync(viewModel.CurrentDayId.Value)">
+                        @BuildDayNavigationLabel(viewModel.CurrentDayId.Value, 0)
+                    </InkButton>
+                    <InkButton Variant="quiet"
+                               @onclick="() => NavigateToDayAsync(viewModel.CurrentDayId.Value.AddDays(1))">
+                        @BuildDayNavigationLabel(viewModel.CurrentDayId.Value.AddDays(1), 1)
+                    </InkButton>
+                </div>
+                <a class="paper-page__link" data-worklog-open-reports="true" href="/reports">Open reporting</a>
+            </div>
+        </HeaderAside>
+        <ChildContent>
     @if (viewModel.Workspace is null)
     {
         <PaperSection Kicker="Status" Title="Loading">
@@ -39,27 +55,13 @@
             <PaperMetaStat Label="Billable" Value="@FormatMinutes(viewModel.BillableMinutes)" />
         </PaperMetaStrip>
 
-        <PaperSection Kicker="Quick Capture" Title="Next line">
-            <div class="capture-surface">
-                <textarea class="ink-textarea"
-                          data-testid="quick-capture-input"
-                          aria-describedby="quick-capture-help quick-capture-preview"
-                          value="@viewModel.QuickCaptureText"
-                          @oninput="HandleQuickCaptureInput"></textarea>
-                <p id="quick-capture-help" class="paper-copy">Use quick grammar such as task:, start:, done:, block:, stop, or time:.</p>
-                <p id="quick-capture-preview" class="paper-copy" data-testid="quick-capture-preview">@viewModel.QuickCapturePreview</p>
-                <div class="capture-actions">
-                    <InkButton Variant="primary" data-testid="quick-capture-commit" @onclick="SubmitQuickCaptureAsync">Commit</InkButton>
-                    <span class="paper-copy">@viewModel.QuickCaptureFeedback</span>
-                </div>
-            </div>
-        </PaperSection>
-
-        <PaperSection Kicker="Active timer" Title="Now">
+        <PaperSection Kicker="Active work"
+                      Title="Now"
+                      AdditionalAttributes="@BuildSectionAttributes("active-work")">
             <div class="timer-band" data-testid="active-timer">
                 <div>
                     <p class="timer-band__title">@viewModel.ActiveTimerTitle</p>
-                    <p class="timer-band__meta">@viewModel.ActiveTimerSummary</p>
+                    <p class="timer-band__meta">@BuildActiveTimerSummary()</p>
                 </div>
                 <div class="timer-band__status">
                     <p class="timer-band__readout">@BuildActiveTimerReadout()</p>
@@ -68,72 +70,79 @@
             </div>
         </PaperSection>
 
-        <PaperSection Kicker="Migration" Title="Morning review">
+        <PaperSection Kicker="Quick Capture"
+                      Title="Next line"
+                      AdditionalAttributes="@BuildSectionAttributes("quick-capture")">
+            <div class="capture-surface">
+                <textarea class="ink-textarea"
+                          id="worklog-quick-capture-input"
+                          data-testid="quick-capture-input"
+                          data-worklog-quick-capture-input="true"
+                          data-worklog-quick-capture-examples="@BuildQuickCaptureExamplesData()"
+                          aria-describedby="quick-capture-help quick-capture-preview"
+                          value="@viewModel.QuickCaptureText"
+                          @oninput="HandleQuickCaptureInput"></textarea>
+                <p id="quick-capture-help" class="paper-copy">Use quick grammar such as task:, start:, done:, block:, stop, or time:.</p>
+                <p id="quick-capture-preview" class="paper-copy" data-testid="quick-capture-preview">@viewModel.QuickCapturePreview</p>
+                <div class="capture-actions">
+                    <InkButton Variant="primary" data-testid="quick-capture-commit" data-worklog-quick-capture-commit="true" @onclick="SubmitQuickCaptureAsync">Commit</InkButton>
+                    <span class="paper-copy">@viewModel.QuickCaptureFeedback</span>
+                </div>
+            </div>
+        </PaperSection>
+
+        <PaperSection Kicker="Migration" Title="Morning review" AdditionalAttributes="@BuildSectionAttributes("migration")">
             @if (!viewModel.HasMigrationItems)
             {
                 <p class="paper-copy">No carried work needs review for this day.</p>
             }
             else
             {
-                <div class="migration-highlight" data-testid="migration-section">
-                    <div class="migration-checklist">
-                        <div class="migration-checklist-item migration-checklist-item--done">
-                            <span></span>
-                            <div>
-                                <p class="section-line-title">Yesterday frozen</p>
-                                <p class="paper-copy">Snapshot created before anything was carried forward.</p>
-                            </div>
+                <div class="migration-highlight migration-highlight--progressive" data-testid="migration-section">
+                    <div class="migration-stage-summary">
+                        <div>
+                            <p class="migration-stage-summary__eyebrow" data-testid="migration-stage-label">@BuildMigrationStageLabel()</p>
+                            <p class="section-line-title">@BuildMigrationStageTitle()</p>
+                            <p class="paper-copy">@BuildMigrationStageDescription()</p>
                         </div>
-                        <div class="migration-checklist-item migration-checklist-item--done">
-                            <span></span>
-                            <div>
-                                <p class="section-line-title">Unfinished tasks reviewed</p>
-                                <p class="paper-copy">Each unresolved task has a carry-forward or leave-behind decision.</p>
-                            </div>
-                        </div>
-                        <div class="migration-checklist-item @(viewModel.MigrationReviewLocked ? "migration-checklist-item--done" : "migration-checklist-item--current")">
-                            <span></span>
-                            <div>
-                                <p class="section-line-title">Today adjusted</p>
-                                <p class="paper-copy">Add new lines, start timers, and edit migrated work before confirm.</p>
-                            </div>
-                        </div>
-                        <div class="migration-checklist-item @(viewModel.MigrationReviewLocked ? "migration-checklist-item--done" : string.Empty)">
-                            <span></span>
-                            <div>
-                                <p class="section-line-title">Stand-up reviewed</p>
-                                <p class="paper-copy">Generated text reflects completed work, blockers, and today’s plan.</p>
-                            </div>
+                        <div class="paper-pill-row migration-stage-summary__pills">
+                            <div class="paper-inline-status">@BuildMigrationReviewStatus()</div>
+                            @if (viewModel.MigrationReviewLocked)
+                            {
+                                <div data-testid="migration-locked">
+                                    <StatusChip Label="Review locked" Variant="complete" />
+                                </div>
+                            }
                         </div>
                     </div>
 
-                    <div class="migration-flow">
-                        <div class="migration-flow-step migration-flow-step--current">
+                    <div class="migration-flow migration-flow--progressive">
+                        <div class="@GetMigrationFlowStepClass(1)">
                             <span>1</span>
                             <div>
                                 <p class="section-line-title">Freeze yesterday</p>
                                 <p class="paper-copy">Snapshot tasks, notes, dependencies, and logged time.</p>
                             </div>
                         </div>
-                        <div class="migration-flow-step migration-flow-step--current">
+                        <div class="@GetMigrationFlowStepClass(2)">
                             <span>2</span>
                             <div>
                                 <p class="section-line-title">Review carry-forward</p>
                                 <p class="paper-copy">Choose what remains active, blocked, or left behind.</p>
                             </div>
                         </div>
-                        <div class="migration-flow-step @(viewModel.MigrationReviewLocked ? "migration-flow-step--current" : string.Empty)">
+                        <div class="@GetMigrationFlowStepClass(3)">
                             <span>3</span>
                             <div>
-                                <p class="section-line-title">Adjust today</p>
-                                <p class="paper-copy">Add new tasks, start timers, and log new time before confirming.</p>
+                                <p class="section-line-title">Shape today</p>
+                                <p class="paper-copy">Use quick capture and task controls above before locking the morning pass.</p>
                             </div>
                         </div>
-                        <div class="migration-flow-step @(viewModel.MigrationReviewLocked ? "migration-flow-step--current" : string.Empty)">
+                        <div class="@GetMigrationFlowStepClass(4)">
                             <span>4</span>
                             <div>
-                                <p class="section-line-title">Generate stand-up</p>
-                                <p class="paper-copy">Draft yesterday, blockers, and today’s plan from the reviewed set.</p>
+                                <p class="section-line-title">Lock stand-up</p>
+                                <p class="paper-copy">Generate the daily handoff only after the reviewed set is settled.</p>
                             </div>
                         </div>
                     </div>
@@ -146,65 +155,97 @@
                         <div class="paper-inline-status">Complete</div>
                     </div>
 
-                    <div class="migration-list">
-                        @foreach (var item in viewModel.MigrationItems)
-                        {
-                            <MigrationReviewRow Row="item"
-                                                Disabled="@viewModel.MigrationReviewLocked"
-                                                OnCarry="CarryMigrationTaskAsync"
-                                                OnKeepBlocked="KeepBlockedMigrationTaskAsync"
-                                                OnLeave="LeaveMigrationTaskAsync"
-                                                OnRestore="RestoreMigrationTaskAsync" />
-                        }
-                    </div>
-
-                    <div class="paper-note-stack migration-note-stack">
-                        <PaperNoteRow Label="Carried forward">
-                            <p class="paper-copy">@viewModel.CarriedSummary</p>
-                        </PaperNoteRow>
-                        <PaperNoteRow Label="Stayed behind">
-                            <p class="paper-copy">@viewModel.LeftBehindSummary</p>
-                        </PaperNoteRow>
-                        <PaperNoteRow Label="Blocked on arrival">
-                            <p class="paper-copy">@viewModel.BlockedArrivalSummary</p>
-                        </PaperNoteRow>
-                    </div>
-
-                    <div class="migration-tool-row">
-                        <div>
-                            <p class="section-line-title">Before confirm</p>
-                            <p class="paper-copy">Add a new task, start a timer, or log ad-hoc time while reviewing the day rollover.</p>
+                    <div class="migration-decision-grid" data-testid="migration-decision-summary">
+                        <div class="migration-decision-card">
+                            <p class="section-line-title">Carry forward</p>
+                            <p class="paper-copy">@BuildMigrationDecisionLabel(CarryForwardDecision.CarryForward, "line", "lines")</p>
                         </div>
-                        <div class="paper-pill-row">
-                            <InkButton Variant="quiet" Disabled="true">Add task</InkButton>
-                            <InkButton Variant="quiet" Disabled="true">Start timer</InkButton>
-                            <InkButton Variant="quiet" Disabled="true">Log time</InkButton>
-                            <InkButton Variant="primary" Disabled="@viewModel.MigrationReviewLocked" data-testid="migration-confirm" @onclick="ConfirmMigrationReviewAsync">Confirm review</InkButton>
+                        <div class="migration-decision-card">
+                            <p class="section-line-title">Leave behind</p>
+                            <p class="paper-copy">@BuildMigrationDecisionLabel(CarryForwardDecision.LeaveBehind, "line", "lines")</p>
+                        </div>
+                        <div class="migration-decision-card">
+                            <p class="section-line-title">Keep blocked</p>
+                            <p class="paper-copy">@BuildMigrationDecisionLabel(CarryForwardDecision.KeepBlocked, "line", "lines")</p>
                         </div>
                     </div>
 
-                    <div class="standup-surface" data-testid="standup-surface">
-                        <div>
-                            <p class="section-line-title">Stand-up preview</p>
-                            <p class="paper-copy" data-testid="standup-preview">@viewModel.StandupPreview</p>
+                    @if (!viewModel.MigrationReviewLocked)
+                    {
+                        <div class="migration-progress-panel migration-progress-panel--current">
+                            <div class="migration-list">
+                                @foreach (var item in viewModel.MigrationItems)
+                                {
+                                    <MigrationReviewRow Row="item"
+                                                        Disabled="false"
+                                                        OnCarry="CarryMigrationTaskAsync"
+                                                        OnKeepBlocked="KeepBlockedMigrationTaskAsync"
+                                                        OnLeave="LeaveMigrationTaskAsync"
+                                                        OnRestore="RestoreMigrationTaskAsync" />
+                                }
+                            </div>
+
+                            <div class="paper-note-stack migration-note-stack">
+                                <PaperNoteRow Label="Carried forward">
+                                    <p class="paper-copy">@viewModel.CarriedSummary</p>
+                                </PaperNoteRow>
+                                <PaperNoteRow Label="Stayed behind">
+                                    <p class="paper-copy">@viewModel.LeftBehindSummary</p>
+                                </PaperNoteRow>
+                                <PaperNoteRow Label="Blocked on arrival">
+                                    <p class="paper-copy">@viewModel.BlockedArrivalSummary</p>
+                                </PaperNoteRow>
+                            </div>
                         </div>
-                        <div class="paper-pill-row">
-                            <InkButton Variant="quiet" Disabled="@viewModel.MigrationReviewLocked" data-testid="migration-regenerate" @onclick="RegenerateStandupPreviewAsync">Regenerate</InkButton>
-                            @if (viewModel.MigrationReviewLocked)
-                            {
-                                <div data-testid="migration-locked">
-                                    <StatusChip Label="Review locked" Variant="complete" />
+
+                        <div class="migration-tool-row">
+                            <div>
+                                <p class="section-line-title">Before confirm</p>
+                                <p class="paper-copy">Finish the carry-forward decisions here, then use Quick Capture or the task rows above to shape today before locking the review.</p>
+                            </div>
+                            <div class="paper-pill-row">
+                                <InkButton Variant="primary" Disabled="false" data-testid="migration-confirm" @onclick="ConfirmMigrationReviewAsync">Confirm review</InkButton>
+                            </div>
+                        </div>
+
+                        <div class="migration-next-step">
+                            <p class="section-line-title">Next</p>
+                            <p class="paper-copy">Stand-up preview stays hidden until the review is confirmed, so the handoff reflects the final carried set.</p>
+                        </div>
+                        <p class="paper-copy migration-feedback-text">Morning review in progress. Confirm to lock the migration for today.</p>
+                    }
+                    else
+                    {
+                        <div class="migration-progress-panel migration-progress-panel--locked">
+                            <div class="standup-surface" data-testid="standup-surface">
+                                <div>
+                                    <p class="section-line-title">Stand-up preview</p>
+                                    <p class="paper-copy" data-testid="standup-preview">@viewModel.StandupPreview</p>
                                 </div>
-                            }
-                        </div>
-                    </div>
+                                <div class="paper-pill-row">
+                                    <InkButton Variant="quiet" Disabled="true" data-testid="migration-regenerate" @onclick="RegenerateStandupPreviewAsync">Regenerate</InkButton>
+                                </div>
+                            </div>
 
-                    <p class="paper-copy migration-feedback-text">@(viewModel.MigrationReviewLocked ? "Morning review locked for today." : "Morning review ready. Confirm to lock the migration for today.")</p>
+                            <div class="paper-note-stack migration-note-stack">
+                                <PaperNoteRow Label="Carried forward">
+                                    <p class="paper-copy">@viewModel.CarriedSummary</p>
+                                </PaperNoteRow>
+                                <PaperNoteRow Label="Stayed behind">
+                                    <p class="paper-copy">@viewModel.LeftBehindSummary</p>
+                                </PaperNoteRow>
+                                <PaperNoteRow Label="Blocked on arrival">
+                                    <p class="paper-copy">@viewModel.BlockedArrivalSummary</p>
+                                </PaperNoteRow>
+                            </div>
+                        </div>
+                        <p class="paper-copy migration-feedback-text">Morning review locked for today.</p>
+                    }
                 </div>
             }
         </PaperSection>
 
-        <PaperSection Kicker="In progress" Title="Current work">
+        <PaperSection Kicker="In progress" Title="Current work" AdditionalAttributes="@BuildSectionAttributes("in-progress")">
             @if (viewModel.InProgressTasks.Count == 0)
             {
                 <p class="paper-copy">No in-progress tasks yet.</p>
@@ -226,7 +267,7 @@
             }
         </PaperSection>
 
-        <PaperSection Kicker="Queued" Title="Not started">
+        <PaperSection Kicker="Queued" Title="Not started" AdditionalAttributes="@BuildSectionAttributes("not-started")">
             @if (viewModel.NotStartedTasks.Count == 0)
             {
                 <p class="paper-copy">No queued tasks.</p>
@@ -248,7 +289,7 @@
             }
         </PaperSection>
 
-        <PaperSection Kicker="Blocked" Title="Waiting">
+        <PaperSection Kicker="Blocked" Title="Waiting" AdditionalAttributes="@BuildSectionAttributes("blocked")">
             @if (viewModel.BlockedTasks.Count == 0)
             {
                 <p class="paper-copy">No blocked tasks.</p>
@@ -270,7 +311,7 @@
             }
         </PaperSection>
 
-        <PaperSection Kicker="Complete" Title="Finished today">
+        <PaperSection Kicker="Complete" Title="Finished today" AdditionalAttributes="@BuildSectionAttributes("completed")">
             @if (viewModel.CompletedTasks.Count == 0)
             {
                 <p class="paper-copy">No completed tasks yet.</p>
@@ -320,7 +361,7 @@
             }
         </PaperSection>
 
-        <PaperSection Kicker="Time Entries" Title="Logged work">
+        <PaperSection Kicker="Time Entries" Title="Logged work" AdditionalAttributes="@BuildSectionAttributes("time-entries")">
             @if (viewModel.Workspace.TimeEntries.Count == 0)
             {
                 <p class="paper-copy">No logged work yet.</p>
@@ -339,7 +380,7 @@
             }
         </PaperSection>
 
-        <PaperSection Kicker="Daily Summary" Title="Close the page">
+        <PaperSection Kicker="Daily Summary" Title="Close the page" AdditionalAttributes="@BuildSectionAttributes("daily-summary")">
             <div class="paper-note-stack daily-summary-stack">
                 <PaperNoteRow Label="Time">
                     <p class="paper-copy">Billable @FormatMinutes(viewModel.BillableMinutes) · Non-billable @FormatMinutes(BuildNonBillableMinutes())</p>
@@ -353,7 +394,7 @@
             </div>
         </PaperSection>
 
-        <PaperSection Kicker="Keyboard" Title="Working rhythm">
+        <PaperSection Kicker="Keyboard" Title="Working rhythm" AdditionalAttributes="@BuildSectionAttributes("keyboard")">
             <div class="paper-note-stack">
                 <PaperNoteRow Label="Move">
                     <p class="paper-copy">J / K moves between major sections without leaving the keyboard.</p>
@@ -376,11 +417,24 @@
             </div>
         </PaperSection>
     }
-    </ChildContent>
-</PaperPage>
+        </ChildContent>
+    </PaperPage>
+</div>
 
 @code {
+    private static readonly string[] QuickCaptureExamples =
+    [
+        "task: Draft weekly update @ops #writing nb",
+        "start: Draft weekly update",
+        "time: 25m Draft weekly update @ops #writing",
+        "done: Draft weekly update",
+        "block: Draft weekly update",
+        "project: Draft weekly update @admin",
+    ];
+
     private DailyPageViewModel viewModel = default!;
+    private CancellationTokenSource? activeTimerRefreshCts;
+    private Task? activeTimerRefreshTask;
 
     [Parameter]
     public string? DateText { get; set; }
@@ -399,21 +453,142 @@
         }
     }
 
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        EnsureActiveTimerRefreshLoop();
+        return Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
+        StopActiveTimerRefreshLoop();
+    }
+
     private string GetTimerChipLabel()
     {
         return viewModel.ActiveTimerTitle == "No timer running" ? "Idle" : "Active";
     }
 
-    private string BuildDateNavigation()
+    private string BuildActiveTimerSummary()
     {
-        var current = viewModel.CurrentDayId.Value;
-        return $"{current.AddDays(-1):dd MMM} · {current.AddDays(1):dd MMM}";
+        var activeTimerContext = GetActiveTimerContext();
+
+        if (activeTimerContext is null)
+        {
+            return "Start a task to begin tracking time.";
+        }
+
+        var (activeSession, activeTask) = activeTimerContext.Value;
+        var projectText = string.IsNullOrWhiteSpace(activeTask.ProjectSlug) ? "No project" : $"@{activeTask.ProjectSlug}";
+        return $"{projectText} · {FormatElapsedTime(BuildElapsedSeconds(activeSession))} active";
+    }
+
+    private string BuildDayNavigationLabel(DateOnly targetDay, int offset)
+    {
+        if (UseRelativeDayLabels())
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var relativeOffset = targetDay.DayNumber - today.DayNumber;
+
+            return offset switch
+            {
+                _ when relativeOffset == -1 => "Yesterday",
+                _ when relativeOffset == 0 => "Today",
+                _ when relativeOffset == 1 => "Tomorrow",
+                _ => targetDay.ToString("ddd, MMM d"),
+            };
+        }
+
+        return targetDay.ToString("ddd, MMM d");
+    }
+
+    private string GetCurrentDayVariant()
+    {
+        return viewModel.CurrentDayId.Value == DateOnly.FromDateTime(DateTime.UtcNow) ? "primary" : "quiet";
+    }
+
+    private bool UseRelativeDayLabels()
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        return viewModel.CurrentDayId.Value >= today.AddDays(-1) && viewModel.CurrentDayId.Value <= today.AddDays(1);
+    }
+
+    private Task NavigateToDayAsync(DateOnly day)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var target = day == today ? "/" : $"/day/{day:yyyy-MM-dd}";
+        NavigationManager.NavigateTo(target);
+        return Task.CompletedTask;
+    }
+
+    private IReadOnlyDictionary<string, object> BuildSectionAttributes(string sectionId)
+    {
+        return new Dictionary<string, object>
+        {
+            ["id"] = $"worklog-section-{sectionId}",
+            ["data-worklog-section"] = sectionId,
+            ["tabindex"] = "-1",
+        };
+    }
+
+    private string BuildQuickCaptureExamplesData()
+    {
+        return string.Join("|||", QuickCaptureExamples);
     }
 
     private string BuildMigrationMetaValue()
     {
         var count = viewModel.MigrationItems.Count(item => item.Decision != CarryForwardDecision.LeaveBehind);
         return count == 1 ? "1 carried forward" : $"{count} carried forward";
+    }
+
+    private string BuildMigrationStageLabel()
+    {
+        return viewModel.MigrationReviewLocked ? "Step 4 of 4" : "Step 2 of 4";
+    }
+
+    private string BuildMigrationStageTitle()
+    {
+        return viewModel.MigrationReviewLocked
+            ? "Stand-up is now locked from the reviewed set"
+            : "Review carry-forward before opening the day fully";
+    }
+
+    private string BuildMigrationStageDescription()
+    {
+        return viewModel.MigrationReviewLocked
+            ? "The migration pass is closed. What remains below is the locked handoff for the day."
+            : "Keep this pass narrow: decide what moves forward first, then shape the day from the surviving lines.";
+    }
+
+    private string BuildMigrationReviewStatus()
+    {
+        return viewModel.MigrationReviewLocked
+            ? "Locked"
+            : BuildMigrationDecisionLabel(CarryForwardDecision.CarryForward, "reviewed item", "reviewed items");
+    }
+
+    private string GetMigrationFlowStepClass(int stepNumber)
+    {
+        var currentStep = viewModel.MigrationReviewLocked ? 4 : 2;
+
+        if (stepNumber < currentStep)
+        {
+            return "migration-flow-step migration-flow-step--done";
+        }
+
+        if (stepNumber == currentStep)
+        {
+            return "migration-flow-step migration-flow-step--current";
+        }
+
+        return "migration-flow-step migration-flow-step--upcoming";
+    }
+
+    private string BuildMigrationDecisionLabel(CarryForwardDecision decision, string singularNoun, string pluralNoun)
+    {
+        var count = viewModel.MigrationItems.Count(item => item.Decision == decision);
+        return count == 1 ? $"1 {singularNoun}" : $"{count} {pluralNoun}";
     }
 
     private string BuildTodayMetaValue()
@@ -424,8 +599,10 @@
 
     private string BuildActiveTimerReadout()
     {
-        var activeTask = viewModel.InProgressTasks.FirstOrDefault(task => task.SessionState == WorkSessionState.Active);
-        return activeTask is null ? "Idle" : FormatMinutes(activeTask.ActiveMinutes);
+        var activeTimerContext = GetActiveTimerContext();
+        return activeTimerContext is null
+            ? "Idle"
+            : FormatElapsedTime(BuildElapsedSeconds(activeTimerContext.Value.Session));
     }
 
     private long BuildNonBillableMinutes()
@@ -500,6 +677,96 @@
         }
 
         return $"{hours}h {minutes}m";
+    }
+
+    private static string FormatElapsedTime(long totalSeconds)
+    {
+        var timeSpan = TimeSpan.FromSeconds(Math.Max(0, totalSeconds));
+
+        if (timeSpan.TotalHours >= 1)
+        {
+            return $"{(int)timeSpan.TotalHours:00}:{timeSpan.Minutes:00}:{timeSpan.Seconds:00}";
+        }
+
+        return $"{timeSpan.Minutes:00}:{timeSpan.Seconds:00}";
+    }
+
+    private (WorkSession Session, WorkTask Task)? GetActiveTimerContext()
+    {
+        if (viewModel.Workspace is null)
+        {
+            return null;
+        }
+
+        var activeSession = viewModel.Workspace.WorkSessions.LastOrDefault(session => session.State == WorkSessionState.Active);
+
+        if (activeSession is null)
+        {
+            return null;
+        }
+
+        var activeTask = viewModel.Workspace.Tasks.SingleOrDefault(task => task.Id == activeSession.TaskId);
+        return activeTask is null ? null : (activeSession, activeTask);
+    }
+
+    private static long BuildElapsedSeconds(WorkSession session)
+    {
+        var elapsedSeconds = session.AccumulatedSeconds;
+
+        if (session.State == WorkSessionState.Active)
+        {
+            elapsedSeconds += Math.Max(0, Convert.ToInt64((DateTimeOffset.UtcNow - session.LastStateChangedAtUtc).TotalSeconds));
+        }
+
+        return elapsedSeconds;
+    }
+
+    private void EnsureActiveTimerRefreshLoop()
+    {
+        var hasActiveTimer = viewModel.Workspace?.WorkSessions.Any(session => session.State == WorkSessionState.Active) ?? false;
+
+        if (!hasActiveTimer)
+        {
+            StopActiveTimerRefreshLoop();
+            return;
+        }
+
+        if (activeTimerRefreshCts is not null)
+        {
+            return;
+        }
+
+        activeTimerRefreshCts = new CancellationTokenSource();
+        activeTimerRefreshTask = RunActiveTimerRefreshLoopAsync(activeTimerRefreshCts.Token);
+    }
+
+    private async Task RunActiveTimerRefreshLoopAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void StopActiveTimerRefreshLoop()
+    {
+        if (activeTimerRefreshCts is null)
+        {
+            return;
+        }
+
+        activeTimerRefreshCts.Cancel();
+        activeTimerRefreshCts.Dispose();
+        activeTimerRefreshCts = null;
+        activeTimerRefreshTask = null;
     }
 
     private Task CreateTaskAsync()
