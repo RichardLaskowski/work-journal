@@ -2,13 +2,14 @@
 @using WorkLog.Application.Features.Reporting
 @inject IReportingService ReportingService
 
-<PaperPage Kicker="Reporting"
-           Title="Work by project"
-           Summary="A dedicated reporting workflow for day, week, and month views with itemized hours.">
-    <HeaderAside>
-        <a class="paper-page__link" href="/">Back to daily page</a>
-    </HeaderAside>
-    <ChildContent>
+<div class="worklog-page" data-worklog-page="reports">
+    <PaperPage Kicker="Reporting"
+               Title="Work by project"
+               Summary="Day, week, and month views with itemized time and project totals.">
+        <HeaderAside>
+            <a class="paper-page__link" data-worklog-back-daily="true" href="/">Back to daily page</a>
+        </HeaderAside>
+        <ChildContent>
     @if (report is null)
     {
         <PaperSection Kicker="Status" Title="Loading">
@@ -17,34 +18,49 @@
     }
     else
     {
-        <PaperSection Kicker="Scope" Title="Choose a range">
+        <PaperSection Kicker="Scope" Title="Choose a range" AdditionalAttributes="@BuildSectionAttributes("scope")">
             <div class="reporting-filter-row">
-                <div class="reporting-pill-group" aria-label="Range filters">
-                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Day)" data-testid="report-range-day" @onclick="() => SetRangeAsync(ReportingRangeKind.Day)">Day</InkButton>
-                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Week)" data-testid="report-range-week" @onclick="() => SetRangeAsync(ReportingRangeKind.Week)">Week</InkButton>
-                    <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Month)" data-testid="report-range-month" @onclick="() => SetRangeAsync(ReportingRangeKind.Month)">Month</InkButton>
+                <div class="selector-group">
+                    <p class="selector-group__label">Range</p>
+                    <div class="reporting-pill-group" aria-label="Range filters">
+                        <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Day)" data-testid="report-range-day" @onclick="() => SetRangeAsync(ReportingRangeKind.Day)">Day</InkButton>
+                        <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Week)" data-testid="report-range-week" @onclick="() => SetRangeAsync(ReportingRangeKind.Week)">Week</InkButton>
+                        <InkButton Variant="@GetRangeVariant(ReportingRangeKind.Month)" data-testid="report-range-month" @onclick="() => SetRangeAsync(ReportingRangeKind.Month)">Month</InkButton>
+                    </div>
                 </div>
-                <div class="reporting-pill-group" aria-label="Project filters">
-                    <InkButton Variant="@(selectedProject is null ? "primary" : "quiet")" @onclick="() => SetProjectAsync(null)">All projects</InkButton>
-                    @foreach (var project in report.AvailableProjects)
-                    {
-                        <InkButton Variant="@(string.Equals(selectedProject, project, StringComparison.OrdinalIgnoreCase) ? "primary" : "quiet")" @onclick="() => SetProjectAsync(project)">@BuildProjectLabel(project)</InkButton>
-                    }
-                    <InkButton Variant="@(billableOnly ? "primary" : "quiet")" id="report-billable-toggle" aria-pressed="@billableOnly" @onclick="ToggleBillableAsync">Billable only</InkButton>
-                </div>
-                <div class="reporting-aux-controls">
-                    <input class="ink-input" data-testid="report-date" type="date" value="@focusDateText" @onchange="HandleDateChanged" />
-                    <select class="ink-select" data-testid="report-project" value="@selectedProject" @onchange="HandleProjectChanged">
-                        <option value="">All projects</option>
+                <div class="selector-group">
+                    <p class="selector-group__label">Filters</p>
+                    <div class="reporting-pill-group" aria-label="Project filters">
+                        <InkButton Variant="@(selectedProject is null ? "primary" : "quiet")" @onclick="() => SetProjectAsync(null)">All projects</InkButton>
                         @foreach (var project in report.AvailableProjects)
                         {
-                            <option value="@project">@project</option>
+                            <InkButton Variant="@(string.Equals(selectedProject, project, StringComparison.OrdinalIgnoreCase) ? "primary" : "quiet")" @onclick="() => SetProjectAsync(project)">@BuildProjectLabel(project)</InkButton>
                         }
-                    </select>
-                    <label class="toggle-row">
-                        <input data-testid="report-billable-checkbox" type="checkbox" checked="@billableOnly" @onchange="HandleBillableChanged" />
-                        <span>Billable only</span>
-                    </label>
+                        <InkButton Variant="@(billableOnly ? "primary" : "quiet")" id="report-billable-toggle" aria-pressed="@billableOnly" @onclick="ToggleBillableAsync">Billable only</InkButton>
+                    </div>
+                </div>
+                <div class="selector-group">
+                    <p class="selector-group__label">Inputs</p>
+                    <div class="reporting-aux-controls">
+                        <label class="selector-field">
+                            <span class="selector-field__label">Focus date</span>
+                            <input class="ink-input" data-testid="report-date" type="date" value="@focusDateText" @onchange="HandleDateChanged" />
+                        </label>
+                        <label class="selector-field">
+                            <span class="selector-field__label">Project picker</span>
+                            <select class="ink-select" data-testid="report-project" value="@selectedProject" @onchange="HandleProjectChanged">
+                                <option value="">All projects</option>
+                                @foreach (var project in report.AvailableProjects)
+                                {
+                                    <option value="@project">@project</option>
+                                }
+                            </select>
+                        </label>
+                        <label class="toggle-row">
+                            <input data-testid="report-billable-checkbox" type="checkbox" checked="@billableOnly" @onchange="HandleBillableChanged" />
+                            <span>Billable only</span>
+                        </label>
+                    </div>
                 </div>
             </div>
             <p class="paper-copy">@BuildFilterSummary()</p>
@@ -56,7 +72,7 @@
             <PaperMetaStat Label="Billable" Value="@BuildTopBillableValue()" data-testid="report-billable" />
         </PaperMetaStrip>
 
-        <PaperSection Kicker="Day view" Title="@report.EndDate.ToString("dddd, MMMM d")" AdditionalAttributes="@BuildVisibilityAttributes(ReportingRangeKind.Day)">
+        <PaperSection Kicker="Day view" Title="@report.EndDate.ToString("dddd, MMMM d")" AdditionalAttributes="@BuildSectionAttributes("day-view", ReportingRangeKind.Day)">
             <PaperMetaStrip>
                 <PaperMetaStat Label="Total" Value="@FormatMinutes(report.TotalMinutes)" />
                 <PaperMetaStat Label="Billable" Value="@FormatMinutes(report.BillableMinutes)" />
@@ -78,7 +94,7 @@
                                     <p class="section-line-title">@BuildProjectLabel(project.ProjectSlug)</p>
                                     <p class="paper-copy">@BuildProjectEntrySummary(project.ProjectSlug)</p>
                                 </div>
-                                <div class="project-lens-card__metrics">
+                                <div class="project-lens-card__metrics reporting-card-metrics">
                                     <span>@FormatMinutes(project.TotalMinutes) today</span>
                                     <span>@BuildEntryCountLabel(project.EntryCount)</span>
                                 </div>
@@ -117,7 +133,7 @@
             </ol>
         </PaperSection>
 
-        <PaperSection Kicker="Week view" Title="@BuildWeekRangeTitle()" AdditionalAttributes="@BuildVisibilityAttributes(ReportingRangeKind.Week)">
+        <PaperSection Kicker="Week view" Title="@BuildWeekRangeTitle()" AdditionalAttributes="@BuildSectionAttributes("week-view", ReportingRangeKind.Week)">
             <PaperMetaStrip>
                 <PaperMetaStat Label="Total" Value="@FormatMinutes(report.TotalMinutes)" />
                 <PaperMetaStat Label="Billable" Value="@FormatMinutes(report.BillableMinutes)" />
@@ -157,7 +173,7 @@
                     <section class="reporting-entry-group">
                         <div class="reporting-entry-group__header">
                             <p class="section-line-title">@day.Date.ToString("dddd")</p>
-                            <p class="paper-copy">@FormatMinutes(day.TotalMinutes) · @BuildEntryCountLabel(day.Entries.Count)</p>
+                            <p class="reporting-summary-text">@FormatMinutes(day.TotalMinutes) · @BuildEntryCountLabel(day.Entries.Count)</p>
                         </div>
                         <ol class="reporting-item-list">
                             @foreach (var entry in day.Entries)
@@ -167,7 +183,7 @@
                                         <p class="section-line-title">@entry.Title</p>
                                         <p class="paper-copy">@BuildEntryMeta(entry)</p>
                                     </div>
-                                    <div class="daily-entry-row__time">@FormatMinutes(entry.Minutes)</div>
+                                    <div class="daily-entry-row__time reporting-entry-time">@FormatMinutes(entry.Minutes)</div>
                                 </li>
                             }
                         </ol>
@@ -176,7 +192,7 @@
             </div>
         </PaperSection>
 
-        <PaperSection Kicker="Month view" Title="@BuildMonthTitle()" AdditionalAttributes="@BuildVisibilityAttributes(ReportingRangeKind.Month)">
+        <PaperSection Kicker="Month view" Title="@BuildMonthTitle()" AdditionalAttributes="@BuildSectionAttributes("month-view", ReportingRangeKind.Month)">
             <PaperMetaStrip>
                 <PaperMetaStat Label="Total" Value="@FormatMinutes(report.TotalMinutes)" />
                 <PaperMetaStat Label="Billable ratio" Value="@BuildBillableRatio()" />
@@ -211,7 +227,7 @@
                     <section class="reporting-entry-group">
                         <div class="reporting-entry-group__header">
                             <p class="section-line-title">@bucket.Label</p>
-                            <p class="paper-copy">@FormatMinutes(bucket.TotalMinutes) · @BuildEntryCountLabel(bucket.Days.Sum(day => day.Entries.Count))</p>
+                            <p class="reporting-summary-text">@FormatMinutes(bucket.TotalMinutes) · @BuildEntryCountLabel(bucket.Days.Sum(day => day.Entries.Count))</p>
                         </div>
                         <div class="reporting-subgroup-list">
                             @foreach (var day in bucket.Days)
@@ -219,7 +235,7 @@
                                 <section class="reporting-entry-subgroup">
                                     <div class="reporting-entry-subgroup__header">
                                         <p class="section-line-title">@day.Date.ToString("MMMM d")</p>
-                                        <p class="paper-copy">@FormatMinutes(day.TotalMinutes) · @BuildEntryCountLabel(day.Entries.Count)</p>
+                                        <p class="reporting-summary-text">@FormatMinutes(day.TotalMinutes) · @BuildEntryCountLabel(day.Entries.Count)</p>
                                     </div>
                                     <ol class="reporting-item-list">
                                         @foreach (var entry in day.Entries)
@@ -229,7 +245,7 @@
                                                     <p class="section-line-title">@entry.Title</p>
                                                     <p class="paper-copy">@BuildEntryMeta(entry)</p>
                                                 </div>
-                                                <div class="daily-entry-row__time">@FormatMinutes(entry.Minutes)</div>
+                                                <div class="daily-entry-row__time reporting-entry-time">@FormatMinutes(entry.Minutes)</div>
                                             </li>
                                         }
                                     </ol>
@@ -241,21 +257,21 @@
             </div>
         </PaperSection>
 
-        <PaperSection Kicker="Workflow" Title="Change the lens">
+        <PaperSection Kicker="Workflow" Title="Switch the view" AdditionalAttributes="@BuildSectionAttributes("workflow")">
             <div class="paper-note-stack">
                 <PaperNoteRow Label="Day">
-                    <p class="paper-copy">Inspect exact entries, billable flags, and ad-hoc time for one daily page.</p>
+                    <p class="paper-copy">Review exact entries, billing state, and ad-hoc time for one day.</p>
                 </PaperNoteRow>
                 <PaperNoteRow Label="Week">
-                    <p class="paper-copy">Aggregate daily totals, compare projects, and track task progress across the week.</p>
+                    <p class="paper-copy">Compare daily totals and project spread across the week.</p>
                 </PaperNoteRow>
                 <PaperNoteRow Label="Month">
-                    <p class="paper-copy">Review allocation, billable ratio, and longer-running projects before planning the next cycle.</p>
+                    <p class="paper-copy">Check allocation, billable share, and the projects carrying the month.</p>
                 </PaperNoteRow>
             </div>
         </PaperSection>
 
-        <PaperSection Kicker="Keyboard" Title="Reporting rhythm">
+        <PaperSection Kicker="Keyboard" Title="Reporting shortcuts" AdditionalAttributes="@BuildSectionAttributes("keyboard")">
             <div class="paper-note-stack">
                 <PaperNoteRow Label="Ranges">
                     <p class="paper-copy">1 / 2 / 3 switches day, week, and month.</p>
@@ -272,8 +288,9 @@
             </div>
         </PaperSection>
     }
-    </ChildContent>
-</PaperPage>
+        </ChildContent>
+    </PaperPage>
+</div>
 
 @code {
     private ReportingResult? report;
@@ -338,16 +355,11 @@
         return selectedRange == rangeKind ? "primary" : "quiet";
     }
 
-    private IReadOnlyDictionary<string, object>? BuildVisibilityAttributes(ReportingRangeKind rangeKind)
-    {
-        return selectedRange == rangeKind ? null : new Dictionary<string, object> { ["hidden"] = true };
-    }
-
     private string BuildFilterSummary()
     {
         var projectLabel = string.IsNullOrWhiteSpace(selectedProject) ? "all projects" : BuildProjectLabel(selectedProject);
-        var billableLabel = billableOnly ? "Billable only." : "Billable and non-billable.";
-        return $"Showing {selectedRange.ToString().ToLowerInvariant()} view across {projectLabel}. {billableLabel}";
+        var billableLabel = billableOnly ? "billable time only" : "billable and non-billable time";
+        return $"Showing the {selectedRange.ToString().ToLowerInvariant()} range for {projectLabel}, including {billableLabel}.";
     }
 
     private string BuildRangeLabel()
@@ -483,5 +495,25 @@
         }
 
         return $"{hours}h {minutes}m";
+    }
+
+    private IReadOnlyDictionary<string, object> BuildSectionAttributes(string sectionId, ReportingRangeKind? visibleRange = null)
+    {
+        var attributes = new Dictionary<string, object>
+        {
+            ["id"] = $"worklog-section-{sectionId}",
+            ["data-worklog-section"] = sectionId,
+            ["tabindex"] = "-1",
+        };
+
+        if (visibleRange is not null)
+        {
+            if (selectedRange != visibleRange.Value)
+            {
+                attributes["hidden"] = true;
+            }
+        }
+
+        return attributes;
     }
 }
