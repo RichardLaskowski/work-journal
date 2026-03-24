@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Row Mockups</title>
+  <style>
+    :root {
+      --page-bg: #e7e5e1;
+      --paper: #ffffff;
+      --paper-soft: #faf9f7;
+      --ink: #131313;
+      --muted: #666666;
+      --line: rgba(19, 19, 19, 0.1);
+      --line-soft: rgba(19, 19, 19, 0.06);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+      --blocked: #6f2e2e;
+      --complete: #31523a;
+      --sheet-width: min(100% - 1rem, 31rem);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--page-bg) 0%, #dddcd8 100%);
+      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .page {
+      width: var(--sheet-width);
+      margin: 0 auto;
+      padding: 0.8rem 0 2rem;
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .topnote,
+    .study,
+    .footer-note {
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(19, 19, 19, 0.08);
+    }
+
+    .topnote,
+    .footer-note {
+      padding: 1rem;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .eyebrow,
+    .label,
+    .mini-label,
+    .section-kicker,
+    .study__tag,
+    .times,
+    .status-text,
+    .action-link,
+    .action-more {
+      font-family: "Franklin Gothic Medium", "Arial Narrow", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .topnote h1 {
+      font-size: clamp(1.9rem, 7vw, 2.6rem);
+      line-height: 1.04;
+      max-width: 11ch;
+    }
+
+    .copy,
+    .assessment,
+    .meta,
+    .helper {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .study {
+      overflow: hidden;
+    }
+
+    .study__header {
+      padding: 0.95rem 1rem 0.9rem;
+      display: grid;
+      gap: 0.35rem;
+      border-bottom: 1px solid var(--line-soft);
+      background: linear-gradient(180deg, rgba(19, 19, 19, 0.02), rgba(19, 19, 19, 0.01));
+    }
+
+    .study__header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 0.75rem;
+    }
+
+    .study__title {
+      font-size: 1.15rem;
+      line-height: 1.2;
+    }
+
+    .study__tag {
+      white-space: nowrap;
+      font-style: italic;
+    }
+
+    .sheet {
+      padding: 0 1rem;
+    }
+
+    .task-row {
+      padding: 0.8rem 0;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .task-row:first-child {
+      border-top: 0;
+    }
+
+    .marker {
+      width: 0.68rem;
+      height: 0.68rem;
+      border-radius: 50%;
+      margin-top: 0.36rem;
+      background: rgba(19, 19, 19, 0.24);
+      flex: 0 0 auto;
+    }
+
+    .marker--active {
+      background: var(--ink);
+    }
+
+    .marker--blocked {
+      background: var(--blocked);
+    }
+
+    .marker--complete {
+      background: var(--complete);
+    }
+
+    .title {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .times {
+      font-size: 0.8rem;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .status-group,
+    .action-group,
+    .row-a__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: baseline;
+    }
+
+    .status-text {
+      position: relative;
+      padding-left: 0.75rem;
+      line-height: 1;
+    }
+
+    .status-text::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.23rem;
+      width: 0.33rem;
+      height: 0.33rem;
+      border-radius: 50%;
+      background: rgba(19, 19, 19, 0.3);
+    }
+
+    .status-text--active,
+    .action-link--primary {
+      color: var(--ink);
+    }
+
+    .status-text--active::before {
+      background: var(--ink);
+    }
+
+    .status-text--blocked {
+      color: var(--blocked);
+    }
+
+    .status-text--blocked::before {
+      background: var(--blocked);
+    }
+
+    .status-text--complete {
+      color: var(--complete);
+    }
+
+    .status-text--complete::before {
+      background: var(--complete);
+    }
+
+    .action-link,
+    .action-more {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18rem;
+      line-height: 1;
+    }
+
+    .action-link--primary {
+      text-decoration-thickness: 2px;
+    }
+
+    .study__notes {
+      padding: 0.9rem 1rem 1rem;
+      display: grid;
+      gap: 0.38rem;
+      border-top: 1px solid var(--line-soft);
+      background: var(--paper-soft);
+    }
+
+    .study--recommended .study__header {
+      background:
+        radial-gradient(circle at top right, rgba(19, 19, 19, 0.03), transparent 34%),
+        linear-gradient(180deg, rgba(19, 19, 19, 0.02), rgba(19, 19, 19, 0.01));
+    }
+
+    .row-a,
+    .row-b,
+    .row-c,
+    .row-d {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.7rem;
+      align-items: start;
+    }
+
+    .row-a__body,
+    .row-b__body,
+    .row-c__body,
+    .row-d__body {
+      display: grid;
+      min-width: 0;
+    }
+
+    .row-a__body,
+    .row-c__body,
+    .row-d__body {
+      gap: 0.45rem;
+    }
+
+    .row-b__body {
+      gap: 0.35rem;
+    }
+
+    .row-a__top,
+    .row-a__bottom,
+    .row-b__titleline,
+    .row-b__statusline,
+    .row-b__actionline,
+    .row-d__titleline,
+    .row-d__metaactions {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .row-a__top,
+    .row-a__bottom {
+      align-items: baseline;
+    }
+
+    .row-a__title-wrap,
+    .row-d__meta,
+    .row-c__summary {
+      display: grid;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    .row-a__title-wrap .title,
+    .row-b__titleline .title,
+    .row-d__titleline .title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-c__ribbon {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.65rem;
+      overflow-x: auto;
+      padding-bottom: 0.05rem;
+      scrollbar-width: thin;
+    }
+
+    .row-c__ribbon > * {
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 420px) {
+      .study__header-top,
+      .row-a__top,
+      .row-a__bottom,
+      .row-b__titleline,
+      .row-b__statusline,
+      .row-b__actionline,
+      .row-d__titleline,
+      .row-d__metaactions {
+        flex-direction: column;
+      }
+
+      .row-a__title-wrap .title,
+      .row-b__titleline .title,
+      .row-d__titleline .title {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="topnote">
+      <p class="eyebrow">Single-Column Study</p>
+      <h1>Task rows rethought for the actual sheet width</h1>
+      <p class="copy">The direction here is deliberately less digital. The row should feel closer to an annotated work page: title first, small factual notations second, and actions written like editorial commands rather than rendered as controls. That removes bulk and gets closer to a pen-on-paper rhythm.</p>
+    </section>
+
+    <section class="study study--recommended">
+      <header class="study__header">
+        <div class="study__header-top">
+          <div>
+            <p class="label">Option A</p>
+            <h2 class="study__title">Two-line row with plain-text actions</h2>
+          </div>
+          <span class="study__tag">strongest fit</span>
+        </div>
+        <p class="copy">Line one handles recognition and time. Line two handles state and next move. Everything is written rather than boxed.</p>
+      </header>
+      <div class="sheet">
+        <article class="task-row row-a">
+          <span class="marker marker--active" aria-hidden="true"></span>
+          <div class="row-a__body">
+            <div class="row-a__top">
+              <div class="row-a__title-wrap">
+                <p class="title">Draft reporting service tests for project drilldown history</p>
+                <p class="meta">@worklog · billable</p>
+              </div>
+              <p class="times">45m logged · 12m active</p>
+            </div>
+            <div class="row-a__bottom">
+              <div class="status-group">
+                <span class="status-text status-text--active">In Progress</span>
+                <span class="status-text status-text--active">Timer Running</span>
+              </div>
+              <div class="row-a__actions">
+                <button class="action-link action-link--primary" type="button">Pause</button>
+                <button class="action-link" type="button">Stop</button>
+                <button class="action-more" type="button" aria-label="More actions">More</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="study__notes">
+        <p class="assessment"><span class="mini-label">Why it works</span> The row stays typographic. Nothing looks like a pill tray.</p>
+        <p class="assessment"><span class="mini-label">Design rule</span> State is written as notation. Actions are written as commands.</p>
+      </div>
+    </section>
+
+    <section class="study">
+      <header class="study__header">
+        <div class="study__header-top">
+          <div>
+            <p class="label">Option B</p>
+            <h2 class="study__title">Three-band editorial row</h2>
+          </div>
+          <span class="study__tag">most composed</span>
+        </div>
+        <p class="copy">Identity first, state second, action third. Still narrow, but more journal-like than interface-like.</p>
+      </header>
+      <div class="sheet">
+        <article class="task-row row-b">
+          <span class="marker marker--active" aria-hidden="true"></span>
+          <div class="row-b__body">
+            <div class="row-b__titleline">
+              <p class="title">Draft reporting service tests for project drilldown history</p>
+              <p class="times">45m · 12m active</p>
+            </div>
+            <div class="row-b__statusline">
+              <p class="meta">@worklog · billable</p>
+              <div class="status-group">
+                <span class="status-text status-text--active">In Progress</span>
+                <span class="status-text status-text--active">Timer Running</span>
+              </div>
+            </div>
+            <div class="row-b__actionline">
+              <p class="helper">Only active-session controls stay promoted.</p>
+              <div class="action-group">
+                <button class="action-link action-link--primary" type="button">Pause</button>
+                <button class="action-link" type="button">Stop</button>
+                <button class="action-more" type="button" aria-label="More actions">More</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="study__notes">
+        <p class="assessment"><span class="mini-label">Why it works</span> The row feels more like a neatly annotated entry than a control surface.</p>
+        <p class="assessment"><span class="mini-label">Tradeoff</span> Slightly taller than Option A.</p>
+      </div>
+    </section>
+
+    <section class="study">
+      <header class="study__header">
+        <div class="study__header-top">
+          <div>
+            <p class="label">Option C</p>
+            <h2 class="study__title">Plain-text command ribbon</h2>
+          </div>
+          <span class="study__tag">if every command stays visible</span>
+        </div>
+        <p class="copy">This keeps the command-heavy idea, but removes the pill treatment so the row reads more like margin notes than buttons.</p>
+      </header>
+      <div class="sheet">
+        <article class="task-row row-c">
+          <span class="marker marker--active" aria-hidden="true"></span>
+          <div class="row-c__body">
+            <div class="row-c__summary">
+              <p class="title">Draft reporting service tests for project drilldown history</p>
+              <p class="meta">@worklog · billable · 45m logged · 12m active</p>
+            </div>
+            <div class="row-c__ribbon" aria-label="Task commands">
+              <span class="status-text status-text--active">In Progress</span>
+              <span class="status-text status-text--active">Timer Running</span>
+              <button class="action-link action-link--primary" type="button">Pause</button>
+              <button class="action-link" type="button">Stop</button>
+              <button class="action-link" type="button">Done</button>
+              <button class="action-link" type="button">Block</button>
+              <button class="action-link" type="button">Resume</button>
+              <button class="action-more" type="button" aria-label="More actions">More</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="study__notes">
+        <p class="assessment"><span class="mini-label">Why it works</span> It is much lighter visually than pills.</p>
+        <p class="assessment"><span class="mini-label">Problem</span> It still exposes too many commands, so it feels busy even without capsules.</p>
+      </div>
+    </section>
+
+    <section class="study">
+      <header class="study__header">
+        <div class="study__header-top">
+          <div>
+            <p class="label">Option D</p>
+            <h2 class="study__title">Notebook row with side notes</h2>
+          </div>
+          <span class="study__tag">closest to current</span>
+        </div>
+        <p class="copy">Closest to the current component, but the lower band behaves like written side notes instead of chips and pills.</p>
+      </header>
+      <div class="sheet">
+        <article class="task-row row-d">
+          <span class="marker marker--active" aria-hidden="true"></span>
+          <div class="row-d__body">
+            <div class="row-d__titleline">
+              <p class="title">Draft reporting service tests for project drilldown history</p>
+              <p class="times">Logged 45m · Active 12m</p>
+            </div>
+            <div class="row-d__metaactions">
+              <div class="row-d__meta">
+                <p class="meta">@worklog · billable</p>
+                <div class="status-group">
+                  <span class="status-text status-text--active">In Progress</span>
+                  <span class="status-text status-text--active">Timer Running</span>
+                </div>
+              </div>
+              <div class="action-group">
+                <button class="action-link action-link--primary" type="button">Pause</button>
+                <button class="action-link" type="button">Stop</button>
+                <button class="action-link" type="button">Done</button>
+                <button class="action-more" type="button" aria-label="More actions">More</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="study__notes">
+        <p class="assessment"><span class="mini-label">Why it works</span> The row feels less synthetic while staying close to the current structure.</p>
+        <p class="assessment"><span class="mini-label">Limitation</span> It still gets crowded if too many actions remain promoted.</p>
+      </div>
+    </section>
+
+    <section class="footer-note">
+      <p class="section-kicker">Conclusion</p>
+      <p class="copy">Yes, getting rid of pills helps. It saves space, but more importantly it changes the tone. The row starts to feel like a written work log instead of a toolbar. Option A is the cleanest expression of that idea and is the one I would carry into the actual component.</p>
+    </section>
+  </main>
+</body>
+</html>
